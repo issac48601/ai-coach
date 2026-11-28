@@ -41,6 +41,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em}
 body{padding:0 16px calc(104px + env(safe-area-inset-bottom,0px))}
 main{max-width:560px;margin:0 auto;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+h1,h2{word-break:keep-all}
 h1{font:700 25px/1.35 "Gowun Batang",serif;margin:2px 0 4px;letter-spacing:-.02em;text-wrap:balance}
 h2{font-size:17px;font-weight:700;margin:0 0 4px;text-wrap:balance}
 p{margin:6px 0}
@@ -214,6 +215,11 @@ button.link{background:none;color:var(--sub);font-weight:500;font-size:14px;disp
 .daily .go{font-size:13px;color:var(--acc);font-weight:800}
 .daily.on{background:var(--sage)} .daily.on .chk{background:var(--ok);color:#fff} .daily.on .go{color:var(--ok)} .daily.on b{text-decoration:line-through;opacity:.7}
 @media (prefers-reduced-motion:reduce){.node.cur,.here,.chest.big{animation:none}}
+.node.boss{width:84px;height:84px;font-size:38px;background:linear-gradient(135deg,#ffb3c7,#c8b6ff);box-shadow:0 7px 0 #9b7fd6}
+.node.boss.wait{background:var(--butter);box-shadow:0 7px 0 #d9b44a} .node.boss.pass{background:linear-gradient(135deg,#ffd257,#ffb36b);box-shadow:0 7px 0 #d68f2b}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 5px 0 var(--line);border-radius:18px;padding:14px;border:2px solid transparent}
+.opt span{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);font-weight:800}
+.opt.right{background:var(--sage);border-color:var(--ok)} .opt.wrong{background:var(--warn-soft);border-color:var(--warn)} .opt:disabled{opacity:1}
 </style>
 </head>
 <body>
@@ -465,9 +471,18 @@ const QUIZ = [
   {lv:7, q:'AI를 많이 쓸수록 내 생각하는 힘은 저절로 커진다', a:false, ex:'먼저 내가 생각하고 AI와 비교할 때 커져요. 그냥 맡기기만 하면 오히려 약해질 수 있어요.'},
   {lv:7, q:'무엇을 AI에게 맡기고 무엇을 내가 할지 정하는 판단력이 점점 더 중요해진다', a:true, ex:'AI가 똑똑해질수록 "방향을 정하고 검증하는 사람"의 가치가 커져요.'},
   {lv:7, q:'AI 기능은 한 번 배우면 몇 년 동안 그대로다', a:false, ex:'거의 매달 새 기능이 나와요. 매달 하나씩만 써봐도 앞서갈 수 있어요.'},
+  // 고급부터: 실전 상황 4지선다 (a = 정답 번호)
+  {lv:4, q:'에이전트에게 경쟁 서비스 가격 조사를 맡겼더니, 표에 출처 없는 숫자가 섞여 있다. 가장 먼저 할 일은?', opts:['그대로 보고서에 쓴다','출처 없는 숫자를 표시하고 공식 사이트에서 직접 확인한다','다른 AI에게 같은 걸 다시 시켜 다수결로 정한다','숫자를 반올림해서 쓴다'], a:1, ex:'출처 없는 숫자는 환각일 수 있어요. 표시 → 직접 확인이 기본이에요. AI끼리 다수결은 검증이 아니에요.'},
+  {lv:4, q:'매주 하는 보고서를 AI에게 맡길 때, 가장 오래 남는 "자산"은?', opts:['그때그때 쓴 부탁 문장','AI 답 화면 캡처','템플릿 부탁문 + 검수 체크리스트','AI가 만든 결과 파일'], a:2, ex:'템플릿과 체크리스트가 있으면 다음 주엔 자료만 넣고 5분 검수로 끝나요. 이게 자동화의 핵심이에요.'},
+  {lv:5, q:'앱 기획서에서 가장 먼저 정해야 할 것은?', opts:['앱 색깔과 디자인','앱 이름','버튼과 메뉴 개수','누가 어떤 불편 때문에 쓰는지'], a:3, ex:'"누구의 어떤 불편"이 정해져야 기능·디자인이 따라와요. 이게 없으면 예쁘지만 아무도 안 쓰는 앱이 돼요.'},
+  {lv:5, q:'친구가 내 앱을 쓰다가 같은 곳에서 3번 헤맸다. 가장 좋은 대응은?', opts:['헤맨 지점을 그대로 AI에게 알려 가장 작게 고친다','사용법 설명서를 길게 써서 준다','친구가 익숙해질 때까지 기다린다','기능을 더 추가한다'], a:0, ex:'헤맨 곳이 곧 설계 문제예요. 설명서로 덮지 말고 그 지점을 가장 작게 고쳐요.'},
+  {lv:6, q:'첫 상품 가격을 정할 때 가장 좋은 출발점은?', opts:['무조건 최저가로 시작','감으로 높게 잡기','비슷한 서비스 10개 가격을 조사하고 내 차별점으로 위치 정하기','처음엔 무료로만 하기'], a:2, ex:'시장 가격을 알고, 내 차별점(경험·속도·결과물)으로 어디에 설지 정해요. 첫 3건은 후기용으로 살짝 낮춰도 좋아요.'},
+  {lv:6, q:'판매 페이지 맨 위 한 문장으로 가장 좋은 것은?', opts:['"저는 경력 10년차입니다"','고객이 겪는 고민을 정확히 짚는 한 문장','상품 가격','회사·브랜드 소개'], a:1, ex:'사람은 "내 얘기다" 싶을 때 계속 읽어요. 내 소개는 그 다음이에요.'},
+  {lv:7, q:'AI가 제안한 사업 전략이 아주 그럴듯하다. 대표인 내가 할 일은?', opts:['바로 전부 실행한다','다른 AI 두 곳에 물어 다수결로 정한다','결정을 미룬다','근거와 가정을 묻고, 작은 실험으로 먼저 검증한다'], a:3, ex:'그럴듯함은 근거가 아니에요. 가정을 꺼내고 1주일짜리 작은 실험으로 확인하는 게 대표의 일이에요.'},
+  {lv:7, q:'새 AI 기능이 나왔을 때 가장 좋은 태도는?', opts:['10분 써보고 내 일에 쓸 곳을 하나 정한다','남들이 다 쓸 때까지 기다린다','유료면 무조건 무시한다','뉴스만 읽고 넘어간다'], a:0, ex:'직접 10분 써보는 사람이 1년 뒤 크게 앞서요. 핵심은 "내 일에 어디 쓸지" 하나를 정하는 것이에요.'},
 ];
 // ── 게임 요소 (말해보카식): XP · 연속 일수 · 칭호 · 주간 리그(둘이) · 배지 · 실제 보상 상점 ──
-const XP = {mission:100, level:200, work:30, think:20, ask:10, stage:150, quiz:10, daily:30}, DAILY_GOAL = 50, ASK_XP_PER_DAY = 3;
+const XP = {mission:100, level:200, work:30, think:20, ask:10, stage:150, quiz:10, daily:30, boss:300}, DAILY_GOAL = 50, ASK_XP_PER_DAY = 3;
 const RANKS = [[0,'🌱','새싹'],[300,'💬','대화 고수'],[700,'📎','맡기기 달인'],[1200,'🧑‍💼','비서 마스터'],[1800,'🎨','크리에이터'],[2600,'🤖','에이전트 매니저'],[3500,'🛠️','메이커'],[4500,'🏪','1인 대표'],[6000,'🧠','AGI 네이티브']];
 const DEFAULT_REWARDS = [{id:'r1',t:'☕ 커피 한 잔 사주기',cost:300},{id:'r2',t:'💆 어깨 마사지 15분',cost:500},{id:'r3',t:'🍰 디저트 데이트',cost:1000},{id:'r4',t:'🧹 집안일 하루 면제',cost:1500},{id:'r5',t:'🎁 갖고 싶던 것 하나',cost:3000}];
 const PEOPLE = {wife:['🌷','아내'], husband:['🌿','남편']};
@@ -528,7 +543,7 @@ function avaSvg(w = {}, size = 92, uid = 'a'){
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-const EMPTY = () => ({chat:[], profile:null, progress:[], works:[], canvas:{}, notes:{}, xp:[], avatar:{}, partner:null, rewards:{items:[], claims:[]}});
+const EMPTY = () => ({chat:[], profile:null, progress:[], works:[], canvas:{}, notes:{}, xp:[], avatar:{}, boss:{}, bosssub:{}, partner:null, rewards:{items:[], claims:[]}});
 let API = '', PW = store.get('pw') || '', WHO = store.get('who') || '', S = EMPTY(), tab = store.get('tab') || 'home', draft = {}, form = null;
 if (!PEOPLE[WHO]) WHO = '';
 
@@ -563,7 +578,7 @@ function confetti(x = innerWidth / 2, y = innerHeight / 2, set = ['🌸','✨','
     document.body.append(d); setTimeout(() => d.remove(), 1200);
   });
 }
-async function load(){ try { S = {...S, ...await call('/api/state')}; S.avatar = {name:'모찌', owned:[], wear:{}, ...S.avatar}; } catch(e){ if (!['login','who'].includes(e.message)) toast('서버에 연결이 안 돼요'); } render(); }
+async function load(){ try { S = {...S, ...await call('/api/state')}; S.avatar = {name:'모찌', owned:[], wear:{}, ...S.avatar}; bossXp(); } catch(e){ if (!['login','who'].includes(e.message)) toast('서버에 연결이 안 돼요'); } render(); }
 
 // ── XP 계산 ──
 const sumXp = (f = () => true) => S.xp.filter(f).reduce((a, x) => a + x.pts, 0);
@@ -620,16 +635,17 @@ const BADGES = [
   ['🌐','세상에 공개', () => isDone('B4')],
   ['🏪','판매 페이지', () => isDone('C4')],
   ['💰','첫 수익', () => Object.values(S.canvas).some(c => (c.stage || 0) >= 4)],
+  ['🐲','첫 보스 격파', () => Object.values(S.boss).some(g => g.r === 'pass')],
   ['🏆','로드맵 완주', () => LEARN.every(m => isDone(m.id))],
 ];
 
 function render(){
   const app = $('#app');
-  $('#nav').hidden = !PW || !WHO || !S.profile || ['quest','quiz'].includes(tab); // 퀘스트·퀴즈는 몰입 화면
+  $('#nav').hidden = !PW || !WHO || !S.profile || ['quest','quiz','boss'].includes(tab); // 퀘스트·퀴즈는 몰입 화면
   if (!PW || !WHO) return renderLogin(app);
   if (!S.profile) return renderOnboard(app);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ({home:renderHome, learn:renderLearn, works:renderWorks, earn:renderEarn, coach:renderCoach, shop:renderShop, closet:renderCloset, quest:renderQuest, quiz:renderQuiz}[tab] || renderHome)(app);
+  ({home:renderHome, learn:renderLearn, works:renderWorks, earn:renderEarn, coach:renderCoach, shop:renderShop, closet:renderCloset, quest:renderQuest, quiz:renderQuiz, boss:renderBoss}[tab] || renderHome)(app);
 }
 
 // 첫 화면: 아내/남편 고르기 → 각자 비밀번호 (처음은 1234, 오늘 탭 맨 아래에서 바꿈)
@@ -685,7 +701,11 @@ const isDone = id => S.progress.includes(id);
 const savedMin = () => S.works.reduce((a, w) => a + Math.max(0, (+w.manual || 0) - (+w.used || 0)), 0);
 const activeCanvas = () => Object.values(S.canvas).sort((a, b) => (b.at || '').localeCompare(a.at || ''))[0];
 const lvDone = li => LEARN.filter(m => m.lv === li && isDone(m.id)).length;
-const unlocked = li => li === 0 || lvDone(li - 1) >= 2; // 앞 단계 미션 2개 끝내면 다음 단계가 열림
+// 다음 마을: 앞 마을 퀘스트 2개 + (고급부터는) 앞 마을 보스 제출까지 해야 열림
+const unlocked = li => li === 0 || (unlocked(li - 1) && lvDone(li - 1) >= 2 && (tierOf(li) < 2 || !!S.bosssub[li - 1] || S.boss[li - 1]?.r === 'pass'));
+const lockMsg = li => tierOf(li) >= 2 && lvDone(li - 1) >= 2 ? `${LEVELS[li - 1].t.split(' · ')[1]} 보스에 도전장을 내야 열려요 🐲` : `${LEVELS[li - 1].t.split(' · ')[1]} 퀘스트 2개를 깨면 열려요`;
+// 코치가 통과시킨 보스는 다음 불러올 때 XP 지급
+function bossXp(){ Object.entries(S.boss || {}).forEach(([li, g]) => { if (g.r === 'pass' && !S.xp.some(x => x.k === 'boss:' + li)) { gain('boss:' + li, XP.boss, '보스 ' + BOSS[li].t); setTimeout(() => { toast(`🐲 보스 "${BOSS[li].t}" 격파! +${XP.boss} XP 👑`); confetti(innerWidth / 2, innerHeight / 3, ['👑','🐲','🎉','✨','⭐','🏆']); }, 600); } }); }
 const partnerOf = () => PEOPLE[WHO === 'wife' ? 'husband' : 'wife'];
 
 function renderHome(app){
@@ -702,7 +722,7 @@ function renderHome(app){
     <div class="card wide t-lav hero" id="goCloset" style="cursor:pointer"><div class="ava-wrap">${avaSvg(S.avatar.wear, 104, 'h')}</div><div style="flex:1;min-width:0"><p class="sub" style="margin:0">${esc(S.avatar.name)} · 꾸미기 →</p><h2>${re} ${rt}</h2>
       <div class="bar"><i style="width:${nx ? (tx - RANKS[ri][0]) / (nx[0] - RANKS[ri][0]) * 100 : 100}%"></i></div>
       <p class="sub" style="margin:0">${nx ? `다음 칭호 ${nx[1]} ${nx[2]}까지 ${nx[0] - tx} XP` : '최고 칭호 달성!'}</p></div></div>
-    <div class="card wide">${next ? `<p class="eyebrow">NEXT QUEST · ${LEVELS[next.lv].e} ${LEVELS[next.lv].t.split(' · ')[1]}</p><h2>${esc(next.t)}</h2><p class="sub">${esc(next.why)}</p><span class="tool">결과물: ${esc(next.out)}</span> <span class="tool xp">+${XP.mission} XP</span><button class="full" id="goNext" style="margin-top:10px">퀘스트 시작 ⚔️</button>`
+    <div class="card wide">${next ? `<p class="eyebrow">NEXT QUEST · ${LEVELS[next.lv].e} ${LEVELS[next.lv].t.split(' · ')[1]}</p><h2>${esc(next.t)}</h2><p class="sub">${esc(next.why)}</p><span class="tool">결과물: ${esc(next.out)}</span> <span class="tool xp">${TIERS[tierOf(next.lv)][0]} +${qXp(next)} XP</span><button class="full" id="goNext" style="margin-top:10px">퀘스트 시작 ⚔️</button>`
       : `<p class="eyebrow">COMPLETE</p><h2>로드맵 완주! 🏆</h2><p class="sub">이제 진짜 사업이에요. 사업 노트를 채우고 첫 수익까지 가봐요.</p><button class="full" id="goEarn" style="margin-top:8px">사업 탭으로</button>`}</div>
     <div class="card wide"><p class="eyebrow">📅 오늘의 퀘스트 · ${dailyN}/3 · 다 깨면 🎁 +${XP.daily} XP</p>
       ${[[dQuest, '⚔️', '퀘스트 1개 깨기', 'dgQuest'], [dQuiz, '⚡', 'OX 퀴즈 한 판', 'dgQuiz'], [dqDone, '🧠', '오늘의 생각 질문 답하기', 'dgThink']].map(([ok, e, t, id]) =>
@@ -818,92 +838,177 @@ function renderCloset(app){
 }
 
 // ── 지도: 로드맵을 길 따라 깨는 게임 지도로. 노드를 누르면 퀘스트 화면 ──
+// ── 난이도: 마을 2개씩 초급·중급·고급·전문가. 위로 갈수록 XP↑, 생각 노트 깊이↑, 고급부터 품질 검수 + 보스 심사 ──
+const TIERS = [['🌱','초급'], ['🌿','중급'], ['🌳','고급'], ['🏆','전문가']];
+const NOTE_MIN = [10, 20, 40, 60];
+const tierOf = lv => Math.floor(lv / 2);
+const qXp = m => XP.mission + 50 * tierOf(m.lv);
+// 고급·전문가 퀘스트의 검수 기준: 전부 충족해야 생각 노트로 넘어감
+const OK = {
+  L13:['템플릿에 자료만 넣으면 결과가 바로 나온다','체크리스트로 결과를 5분 안에 검수할 수 있다','실제로 써보고 걸린 시간을 기록했다'],
+  L16:['목표·조건·결과 형식을 한 번에 줬다','출처 2개 이상을 직접 열어 확인했다','에이전트 결과에서 틀리거나 애매한 부분을 하나 이상 찾아 고쳤다'],
+  A1:['예약 결과를 3번 이상 받아봤다','쓸모없는 항목을 빼도록 지시문을 한 번 이상 고쳤다'],
+  L17:['확실한 것과 추측을 나눈 표가 있다','틀린 부분을 찾았거나, 맞다는 근거를 직접 확인했다','나만의 검증 체크리스트 3줄을 만들었다'],
+  B1:['앱이 실제로 열리고 입력·저장이 된다','3번 이상 고쳐서 내 마음에 들게 바꿨다','내가 이틀 이상 실제로 써봤다'],
+  B2:['핵심 기능이 3개 이하다','"안 만들 것"이 2개 이상 있다','성공 기준이 숫자나 행동으로 적혀 있다'],
+  B3:['설명 없이 다른 사람이 직접 써봤다','불편한 점 3개를 그대로 적었다','고친 버전을 그 사람에게 다시 보여줬다'],
+  B4:['링크를 3명 이상에게 보냈다','개인정보·회사 자료가 없는지 확인했다','받은 반응을 결과물에 적었다'],
+  C1:['후보 3개에 고객·이유·위험이 다 있다','하나를 골라 사업 노트를 시작했다'],
+  C2:['실제 사람 3명 이상에게 물었다','"사실래요?"가 아니라 과거 행동을 묻는 질문을 썼다','예상과 다른 답을 하나 이상 찾았다'],
+  C3:['가격 3단계가 각각 무엇이 다른지 분명하다','AI의 비판 중 2개 이상을 반영해 고쳤다'],
+  C4:['폰에서 열리는 판매 페이지 링크가 있다','신청 방법(폼·오픈채팅)이 연결돼 있다','처음 보는 1명에게 5초 테스트를 했다'],
+  C5:['5개 중 1개 이상을 실제로 올렸다','반응(조회·댓글·문의)을 숫자로 기록했다'],
+  C6:['30일 계획을 하루 30분에 맞췄다','첫 주 회고를 코치에게 보냈다'],
+  D1:['역할마다 맡을 일과 내가 확인할 것이 있다','프로젝트를 2개 이상 실제로 만들었다'],
+  L18:['새 기능 하나를 실제로 10분 이상 써봤다','내 일·사업에 쓸 곳을 하나 정했다'],
+  D2:['AI를 보기 전에 내 답을 먼저 적었다','AI 답과 비교해 내가 놓친 관점을 찾았다','다음에 스스로 던질 질문 3개가 있다'],
+  D3:['내 일 10개를 3가지로 나눴다','앞으로 키울 "사람만의 능력" 3개를 정했다','코치에게 보내 이야기를 나눴다'],
+};
+// 마을 보스: 그 마을에서 배운 걸 합쳐 실제 결과물을 내면, 코치(Claude)가 기준대로 심사 → 통과 +300 XP
+const BOSS = [
+  {t:'두 개의 부탁 대결', d:'같은 업무를 ① 한 줄 부탁 ② 역할·상황·요청·형식 + 3번 다듬기로 각각 시켜서 두 결과를 비교해요.', r:['두 결과가 모두 있다','4요소가 다 들어간 부탁문이 있다','무엇이 왜 좋아졌는지 3줄로 설명했다']},
+  {t:'1페이지 조사 보고서', d:'내 일이나 생활의 진짜 고민 하나를 파일 첨부 + 웹 검색(심층 리서치)으로 조사해 1페이지로 정리해요.', r:['자료 첨부나 웹 검색을 썼다','출처 3개 이상, 직접 확인했다고 표시했다','결론과 내가 할 행동 1개가 있다']},
+  {t:'나만의 AI 비서 공개', d:'내가 세팅한 비서를 보여줘요: 맞춤 지침 + 프로젝트 1개의 지침 + 자주 쓰는 템플릿 3개.', r:['맞춤 지침 전문','프로젝트 지침 전문','템플릿 3개 ([ ]로 바꿀 곳 표시)']},
+  {t:'한 주제 콘텐츠 세트', d:'한 주제로 블로그 글 1편 + 썸네일 + 카드뉴스 7장 구성안을 만들어요. 내 경험이 꼭 들어가야 해요.', r:['내 경험이 들어간 글','썸네일 이미지 설명이나 링크','카드뉴스 7장 구성안']},
+  {t:'반복 업무 자동화', d:'반복 업무 하나를 에이전트 + 템플릿 + 검증으로 바꾸고, 바꾸기 전과 후를 비교해요.', r:['전/후 걸린 시간','에이전트에게 준 지시문 전문','검증 체크리스트와 실제로 잡아낸 오류']},
+  {t:'진짜 사람이 쓰는 내 앱', d:'기획서 → 앱 → 3명 사용 → 개선까지. 공개 링크와 개선 기록을 제출해요.', r:['공개 링크','기획서 (기능 3개 · 안 만들 것)','사용자 피드백과 고친 내용']},
+  {t:'첫 판매 시도 리포트', d:'판매 페이지를 열고 홍보를 1번 이상 해서, 실제 반응을 숫자로 보고해요.', r:['판매 페이지 링크','실제로 올린 홍보물','조회·문의·판매 숫자와 다음 행동']},
+  {t:'나의 1인 기업 운영 설명서', d:'AI 팀 구성도 + 일주일 운영 루틴 + 사람의 일/AI의 일 기준을 한 문서로 정리해요.', r:['AI 팀 역할표','일주일 루틴 (언제 · 무엇을 · 어느 AI에게)','내가 직접 하는 일과 그 이유']},
+];
+const bossState = li => S.boss[li]?.r || (S.bosssub[li] ? 'wait' : ''); // pass · retry · wait · ''
+
 const ZIG = [0, 52, 74, 52, 0, -52, -74, -52];
 function renderLearn(app){
   const n = LEARN.filter(m => isDone(m.id)).length, cur = LEARN.find(m => !isDone(m.id) && unlocked(m.lv));
   let k = 0;
   app.innerHTML = `<p class="eyebrow">ADVENTURE MAP · ${n} / ${LEARN.length}</p><h1>챗봇에서 1인 기업까지</h1>
-  <p class="sub">길을 따라 퀘스트를 깨요. 앞 마을 퀘스트 2개를 깨면 다음 마을이 열리고, 마을을 다 깨면 보물상자 +${XP.level} XP!</p>
-  <button class="full big quizbtn" id="goQuiz">⚡ 오늘의 OX 퀴즈 ${S.xp.some(x => x.k === 'quiz:' + today()) ? '(오늘 보상 받음 ✓)' : `+최대 ${XP.quiz * 3} XP`}</button>` +
-  LEVELS.map((L, li) => { const ms = LEARN.filter(m => m.lv === li), open = unlocked(li), clear = lvDone(li) === ms.length;
-    return `<div class="world ${open ? '' : 'lock'}"><span class="big-emoji">${open ? L.e : '🔒'}</span><div><p class="eyebrow" style="margin:0">WORLD ${li + 1}</p><h2>${L.t.split(' · ')[1]}</h2><p class="sub" style="margin:0">${open ? L.d : `${LEVELS[li - 1].t.split(' · ')[1]} 퀘스트 2개를 깨면 열려요`}</p></div><span class="tag">${lvDone(li)}/${ms.length}</span></div>
+  <p class="sub">🌱초급 → 🌿중급 → 🌳고급 → 🏆전문가. 위로 갈수록 보상이 커지고, 진짜 실력을 요구해요. 마을마다 보스를 이기면 +${XP.boss} XP!</p>
+  <button class="full big quizbtn" id="goQuiz">⚡ 오늘의 퀴즈 ${S.xp.some(x => x.k === 'quiz:' + today()) ? '(오늘 보상 받음 ✓)' : `+최대 ${XP.quiz * 3} XP`}</button>` +
+  LEVELS.map((L, li) => { const ms = LEARN.filter(m => m.lv === li), open = unlocked(li), clear = lvDone(li) === ms.length, [te, tt] = TIERS[tierOf(li)], bs = bossState(li);
+    return `<div class="world ${open ? '' : 'lock'}"><span class="big-emoji">${open ? L.e : '🔒'}</span><div><p class="eyebrow" style="margin:0">WORLD ${li + 1} · ${te} ${tt}</p><h2>${L.t.split(' · ')[1]}</h2><p class="sub" style="margin:0">${open ? L.d : lockMsg(li)}</p></div><span class="tag">${lvDone(li)}/${ms.length}</span></div>
     <div class="path">${ms.map(m => { const d = isDone(m.id), c = cur === m, x = ZIG[k++ % ZIG.length];
       return `<div class="stop" style="--x:${x}px">${c ? `<div class="here">${avaSvg(S.avatar.wear, 46, 'map')}</div>` : ''}<button class="node ${d ? 'done' : c ? 'cur' : open ? 'open' : 'locked'}" data-q="${m.id}" aria-label="${esc(m.t)}">${d ? '✓' : open ? LEARN.indexOf(m) + 1 : '🔒'}</button><span class="nlabel">${esc(m.t)}</span></div>`; }).join('')}
-      <div class="stop" style="--x:${ZIG[k++ % ZIG.length]}px"><div class="chest ${clear ? 'open' : ''}">${clear ? '🎉' : '🎁'}</div><span class="nlabel">${clear ? '마을 클리어!' : '마을 보물상자'}</span></div></div>`; }).join('');
+      <div class="stop" style="--x:${ZIG[k++ % ZIG.length]}px"><div class="chest ${clear ? 'open' : ''}">${clear ? '🎉' : '🎁'}</div><span class="nlabel">${clear ? '마을 클리어!' : `마을 보물상자 +${XP.level}`}</span></div>
+      <div class="stop" style="--x:${ZIG[k++ % ZIG.length]}px"><button class="node boss ${bs}" data-boss="${li}" aria-label="보스">${bs === 'pass' ? '👑' : '🐲'}</button><span class="nlabel">보스: ${esc(BOSS[li].t)}<br>${{pass:'격파! ✓', retry:'재도전 💪', wait:'심사 중… ⏳', '':`+${XP.boss} XP`}[bs]}</span></div></div>`; }).join('');
   $('#goQuiz').onclick = () => { draft.quiz = null; go('quiz'); };
   app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
     const m = LEARN.find(x => x.id === b.dataset.q);
-    if (!unlocked(m.lv)) return toast('🔒 앞 마을 퀘스트를 2개 깨면 열려요');
-    draft.quest = {id:m.id, page:0, checks:[]}; go('quest');
+    if (!unlocked(m.lv)) return toast('🔒 ' + lockMsg(m.lv));
+    draft.quest = {id:m.id, page:0, checks:[], ok:[]}; go('quest');
   });
-  const c = app.querySelector('.node.cur'); if (c && !draft.mapTop) setTimeout(() => c.scrollIntoView({block:'center', behavior:'smooth'}), 200);
+  app.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => {
+    const li = +b.dataset.boss;
+    if (!unlocked(li)) return toast('🔒 ' + lockMsg(li));
+    if (lvDone(li) < 2 && bossState(li) !== 'pass') return toast('🐲 이 마을 퀘스트를 2개 이상 깨야 보스에 도전할 수 있어요');
+    draft.boss = li; go('boss');
+  });
+  const c = app.querySelector('.node.cur'); if (c) setTimeout(() => c.scrollIntoView({block:'center', behavior:'smooth'}), 200);
 }
 
-// ── 퀘스트: 이야기 → 할 일 체크 → 주문서(부탁 복사) → 생각 노트 → 보물상자 ──
+// ── 퀘스트: 이야기 → 할 일 → 주문서 → (고급+) 검수 → 생각 노트 → 보물상자 ──
 function renderQuest(app){
-  const Q = draft.quest; if (!Q) return go('learn');
-  const m = LEARN.find(x => x.id === Q.id), done = isDone(m.id), L = LEVELS[m.lv], pages = 4;
-  const top = `<div class="qtop"><button class="ghost x" id="qx" aria-label="닫기">✕</button><div class="qbar">${[0, 1, 2, 3].map(i => `<i class="${i <= Q.page ? 'on' : ''}"></i>`).join('')}</div><span class="tag" style="margin:0">+${XP.mission}</span></div>`;
+  const Q = draft.quest; if (!Q) return go('learn'); Q.ok ||= []; Q.checks ||= [];
+  const m = LEARN.find(x => x.id === Q.id), done = isDone(m.id), L = LEVELS[m.lv], ti = tierOf(m.lv), [te, tt] = TIERS[ti], ok = OK[m.id];
+  const steps = ['story', 'todo', 'spell', ...(ok ? ['check'] : []), 'think', 'chest'], step = steps[Q.page], last = steps.length - 1, xp = qXp(m), min = NOTE_MIN[ti];
+  const top = `<div class="qtop"><button class="ghost x" id="qx" aria-label="닫기">✕</button><div class="qbar">${steps.slice(0, -1).map((_, i) => `<i class="${i <= Q.page ? 'on' : ''}"></i>`).join('')}</div><span class="tag" style="margin:0">${te} +${xp}</span></div>`;
   const stuck = `<button class="link" id="qstuck">😵 막혔어요 → 코치에게</button>`;
-  const body = [
-    () => `<div class="intro" style="padding-top:8px"><p class="eyebrow">${L.e} WORLD ${m.lv + 1} · QUEST ${LEARN.indexOf(m) + 1}</p><h1>${esc(m.t)}</h1>
-      <div class="ava-wrap big">${avaSvg(S.avatar.wear, 130, 'q')}</div><div class="bubble">${esc(m.why)}</div>
-      <div class="loot"><span>🎯 획득: ${esc(m.out)}</span><span>⭐ +${XP.mission} XP</span><span>🎁 보물상자</span></div></div>
+  const body = {
+    story: () => `<div class="intro" style="padding-top:8px"><p class="eyebrow">${L.e} WORLD ${m.lv + 1} · QUEST ${LEARN.indexOf(m) + 1} · ${te} ${tt}</p><h1>${esc(m.t)}</h1>
+      <div class="ava-wrap big">${avaSvg(S.avatar.wear, 130, 'q')}</div><div class="bubble">${esc(m.why)}${ti >= 2 ? '<br><span class="sub">⚠️ 고급 퀘스트: 마지막에 품질 검수가 있어요. 대충 하면 통과 못 해요!</span>' : ''}</div>
+      <div class="loot"><span>🎯 획득: ${esc(m.out)}</span><span>⭐ +${xp} XP</span><span>🎁 보물상자</span></div></div>
       <button class="full big" data-nextp>${done ? '다시 해보기 (보상은 이미 받았어요)' : '퀘스트 시작! ⚔️'}</button>`,
-    () => `<p class="eyebrow">STEP 1 · 할 일</p><h1>이렇게 해요</h1><p class="sub">🧰 ${esc(m.tool)} · 하나씩 하고 눌러서 체크!</p>
+    todo: () => `<p class="eyebrow">STEP · 할 일</p><h1>이렇게 해요</h1><p class="sub">🧰 ${esc(m.tool)} · 하나씩 하고 눌러서 체크!</p>
       <div class="stack">${m.steps.map((s, i) => `<button class="todo ${Q.checks.includes(i) ? 'on' : ''}" data-chk="${i}"><span>${Q.checks.includes(i) ? '✓' : i + 1}</span>${esc(s)}</button>`).join('')}</div>
       <button class="full big" data-nextp style="margin-top:16px">${Q.checks.length === m.steps.length ? '다 했어요! →' : '다음 →'}</button>${stuck}`,
-    () => `<p class="eyebrow">STEP 2 · 주문서</p><h1>AI에게 이 주문을 외워요 🪄</h1><p class="sub">복사해서 AI 앱에 붙여 넣어요. ○○는 내 상황으로 바꿔요.</p>
+    spell: () => `<p class="eyebrow">STEP · 주문서</p><h1>AI에게 이 주문을 외워요 🪄</h1><p class="sub">복사해서 AI 앱에 붙여 넣어요. ○○는 내 상황으로 바꿔요.${ti >= 2 ? ' 고급부터는 첫 답에서 멈추지 말고 2~3번 더 다듬어요.' : ''}</p>
       <div class="prompt">${esc(m.p)}</div>
       <div class="two"><button id="qcopy">📋 주문서 복사</button><a class="btn ghost" style="text-align:center" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a></div>
       <a class="btn ghost full" style="text-align:center;margin-top:8px;display:block" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기</a>
-      <div class="card t-sage" style="margin-top:14px"><h2>🎁 결과가 마음에 들면 보관함에</h2><p class="sub" style="margin:2px 0 8px">결과를 복사해 저장하면 +${XP.work} XP (나중에 포트폴리오가 돼요)</p><button class="ghost" id="qwork">🗂️ 결과물 저장하기</button></div>
+      ${ok ? `<div class="card t-butter" style="margin-top:14px"><h2>🔍 다음 단계 검수 기준 (미리 보기)</h2><ul>${ok.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>` : ''}
+      <div class="card t-sage" style="margin-top:14px"><h2>🎁 결과는 보관함에</h2><p class="sub" style="margin:2px 0 8px">결과를 저장하면 +${XP.work} XP · 보스전에서 그대로 쓸 수 있어요</p><button class="ghost" id="qwork">🗂️ 결과물 저장하기</button></div>
       <button class="full big" data-nextp style="margin-top:16px">AI한테 받았어요! →</button>${stuck}`,
-    () => `<p class="eyebrow">STEP 3 · 생각 노트 🧠</p><h1>마지막 관문!</h1>
-      <div class="bubble" style="margin:14px 0;text-align:left">${esc(m.think)}</div>
-      <textarea id="qnote" style="min-height:110px" placeholder="AI 말고 내 말로 한두 줄 (10자 이상)">${esc(Q.note ?? S.notes[m.id] ?? '')}</textarea>
-      <p class="sub">정답은 없어요. 내 생각을 적는 순간 AI를 쓸수록 똑똑해져요.</p>
+    check: () => `<p class="eyebrow">STEP · 품질 검수 🔍 ${te} ${tt}</p><h1>기준을 다 충족했나요?</h1>
+      <p class="sub">솔직하게 체크해요. 하나라도 아니면 돌아가서 채우고 와요. 그게 실력이 되는 부분이에요.</p>
+      <div class="stack">${ok.map((o, i) => `<button class="todo ${Q.ok.includes(i) ? 'on' : ''}" data-ok="${i}"><span>${Q.ok.includes(i) ? '✓' : '?'}</span>${esc(o)}</button>`).join('')}</div>
+      <button class="full big" id="qcheck" style="margin-top:16px" ${Q.ok.length === ok.length ? '' : 'disabled'}>${Q.ok.length === ok.length ? '검수 통과! →' : `${ok.length - Q.ok.length}개 남았어요`}</button>
+      <button class="link" id="qback">← 주문서로 돌아가서 더 다듬기</button>${stuck}`,
+    think: () => `<p class="eyebrow">STEP · 생각 노트 🧠</p><h1>마지막 관문!</h1>
+      <div class="bubble" style="margin:14px 0;text-align:left">${esc(m.think)}${ti >= 2 ? '<br><span class="sub">고급: "왜 그렇게 생각하는지" 근거나 실제 예를 꼭 넣어요.</span>' : ''}</div>
+      <textarea id="qnote" style="min-height:${110 + ti * 30}px" placeholder="AI 말고 내 말로 (${min}자 이상)">${esc(Q.note ?? S.notes[m.id] ?? '')}</textarea>
+      <p class="sub" id="qcount">${(Q.note ?? S.notes[m.id] ?? '').trim().length} / ${min}자</p>
       <button class="full big" id="qdone">${done ? '노트 저장' : '퀘스트 완료! 🏆'}</button>${stuck}`,
-    () => `<div class="intro"><p class="eyebrow">QUEST CLEAR</p><h1>${esc(m.t)} 클리어! 🎉</h1>
+    chest: () => `<div class="intro"><p class="eyebrow">QUEST CLEAR · ${te} ${tt}</p><h1>${esc(m.t)} 클리어! 🎉</h1>
       <div class="chest big ${Q.opened ? 'open' : ''}" id="qchest">${Q.opened ? '🪙' : '🎁'}</div>
-      <div class="bubble">${Q.opened ? `보물상자에서 <b>+${Q.bonus} XP</b>가 나왔어! 🪙<br>퀘스트 +${XP.mission} XP와 합쳐서 총 <b>+${XP.mission + Q.bonus} XP</b>` : '보물상자를 눌러서 열어봐!'}</div>
+      <div class="bubble">${Q.opened ? `보물상자에서 <b>+${Q.bonus} XP</b>가 나왔어! 🪙<br>퀘스트 +${xp} XP와 합쳐서 총 <b>+${xp + Q.bonus} XP</b>` : '보물상자를 눌러서 열어봐!'}</div>
       ${Q.opened ? `<button class="full big" id="qnext">${LEARN.find(x => !isDone(x.id) && unlocked(x.lv)) ? '다음 퀘스트로 →' : '지도로 →'}</button><button class="ghost full" id="qhome">오늘 화면으로</button>` : ''}</div>`,
-  ][Q.page]();
-  app.innerHTML = (Q.page < pages ? top : '') + body;
-  app.querySelectorAll('[data-nextp]').forEach(b => b.onclick = () => { Q.page++; renderQuest(app); scrollTo(0, 0); });
+  }[step]();
+  app.innerHTML = (Q.page < last ? top : '') + body;
+  const nextP = () => { Q.page++; renderQuest(app); scrollTo(0, 0); };
+  app.querySelectorAll('[data-nextp]').forEach(b => b.onclick = nextP);
   $('#qx') && ($('#qx').onclick = () => { draft.quest = null; go('learn'); });
   $('#qstuck') && ($('#qstuck').onclick = () => { draft.ask = {mission:`${m.id} ${m.t}`, text:''}; go('coach'); });
   app.querySelectorAll('[data-chk]').forEach(b => b.onclick = ev => {
     const i = +b.dataset.chk; Q.checks = Q.checks.includes(i) ? Q.checks.filter(x => x !== i) : [...Q.checks, i];
     if (Q.checks.includes(i)) confetti(ev.clientX, ev.clientY, ['✓','✨','⭐']); renderQuest(app);
   });
+  app.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { const i = +b.dataset.ok; Q.ok = Q.ok.includes(i) ? Q.ok.filter(x => x !== i) : [...Q.ok, i]; renderQuest(app); });
+  $('#qcheck') && ($('#qcheck').onclick = ev => { confetti(ev.clientX, ev.clientY, ['🔍','✅','✨']); nextP(); });
+  $('#qback') && ($('#qback').onclick = () => { Q.page = steps.indexOf('spell'); renderQuest(app); });
   $('#qcopy') && ($('#qcopy').onclick = () => copy(m.p));
   $('#qwork') && ($('#qwork').onclick = () => { form = {mission:m.id, title:m.out, type:'글', back:'quest'}; go('works'); });
-  $('#qnote') && ($('#qnote').oninput = e => Q.note = e.target.value);
+  $('#qnote') && ($('#qnote').oninput = e => { Q.note = e.target.value; $('#qcount').textContent = `${e.target.value.trim().length} / ${min}자`; });
   $('#qdone') && ($('#qdone').onclick = async ev => {
     const note = $('#qnote').value.trim();
-    if (note.length < 10) { toast('한 줄만 더! 10자 이상 써야 관문이 열려요 🧠'); return $('#qnote').focus(); }
+    if (note.length < min) { toast(`${min - note.length}자만 더! ${tt}은 ${min}자 이상이에요 🧠`); return $('#qnote').focus(); }
     S.notes[m.id] = note; save('notes');
     if (done) { toast('노트를 저장했어요'); draft.quest = null; return go('learn'); }
     S.progress = [...S.progress, m.id]; await save('progress');
-    Q.page = 4; Q.bonus = 10 + Math.floor(Math.random() * 5) * 10; renderQuest(app);
+    Q.page = last; Q.bonus = (10 + Math.floor(Math.random() * 5) * 10) * (1 + ti * 0.5) | 0; renderQuest(app);
     confetti(ev.clientX, ev.clientY, ['🏆','⭐','✨','🎉','💜','🌟']);
-    await gain('m:' + m.id, XP.mission, m.t, ev);
-    if (lvDone(m.lv) === LEARN.filter(x => x.lv === m.lv).length) setTimeout(() => { toast(`${L.e} 마을 클리어! 보너스 +${XP.level} XP`); gain('lv:' + m.lv, XP.level, L.t); }, 900);
+    await gain('m:' + m.id, xp, m.t, ev);
+    if (lvDone(m.lv) === LEARN.filter(x => x.lv === m.lv).length) setTimeout(() => { toast(`${L.e} 마을 퀘스트 올클리어! 보너스 +${XP.level} XP · 이제 보스가 기다려요 🐲`); gain('lv:' + m.lv, XP.level, L.t); }, 900);
   });
   $('#qchest') && !Q.opened && ($('#qchest').onclick = async ev => {
     Q.opened = true; renderQuest(app); confetti(ev.clientX, ev.clientY, ['🪙','💰','✨','🪙','⭐','🪙']);
     await gain('chest:' + m.id, Q.bonus, '보물상자', ev);
   });
-  $('#qnext') && ($('#qnext').onclick = () => { const nx = LEARN.find(x => !isDone(x.id) && unlocked(x.lv)); draft.quest = nx ? {id:nx.id, page:0, checks:[]} : null; go(nx ? 'quest' : 'learn'); });
+  $('#qnext') && ($('#qnext').onclick = () => { const nx = LEARN.find(x => !isDone(x.id) && unlocked(x.lv)); draft.quest = nx ? {id:nx.id, page:0, checks:[], ok:[]} : null; go(nx ? 'quest' : 'learn'); });
   $('#qhome') && ($('#qhome').onclick = () => { draft.quest = null; go('home'); });
 }
 
-// ── OX 퀴즈: 열린 마을 문제에서 3개. 하루 첫 판만 XP (맞힌 개수 × 10) ──
+// ── 보스전: 결과물 제출 → 코치가 기준대로 심사 (grade.py) → 통과 +300 XP / 재도전 ──
+function renderBoss(app){
+  const li = draft.boss; if (li == null) return go('learn');
+  const B = BOSS[li], L = LEVELS[li], [te, tt] = TIERS[tierOf(li)], bs = bossState(li), g = S.boss[li] || {}, sub = S.bosssub[li];
+  app.innerHTML = `<div class="qtop"><button class="ghost x" id="bx" aria-label="닫기">✕</button><div style="flex:1"></div><span class="tag" style="margin:0">${te} ${tt} · +${XP.boss}</span></div>
+  <div class="intro" style="padding-top:0"><p class="eyebrow">${L.e} WORLD ${li + 1} BOSS</p><h1>🐲 ${esc(B.t)}</h1>
+  <div class="bubble">${esc(B.d)}</div></div>
+  <div class="card" style="margin-top:16px"><h2>📋 심사 기준 (코치가 이걸로 채점해요)</h2><ol>${B.r.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
+  <p class="sub" style="margin:0">기준을 모두 채워야 통과예요. 부족하면 어디를 고칠지 피드백을 드려요.</p></div>
+  ${bs === 'pass' ? `<div class="card t-sage" style="margin-top:14px"><h2>👑 보스 격파!</h2><p style="white-space:pre-wrap">${esc(g.c || '')}</p></div>`
+    : bs === 'wait' ? `<div class="card t-butter" style="margin-top:14px"><h2>⏳ 코치가 심사 중이에요</h2><p class="sub" style="margin:0">${sub.at.replace('T', ' ').slice(5, 16)} 제출 · 결과는 여기와 코치 탭에 와요.</p></div>`
+    : `${bs === 'retry' ? `<div class="card t-peach" style="margin-top:14px"><h2>💪 재도전! 코치 피드백</h2><p style="white-space:pre-wrap">${esc(g.c || '')}</p></div>` : ''}
+      <div class="card" style="margin-top:14px"><h2>⚔️ 제출하기</h2><p class="sub">결과물을 붙여 넣거나 링크를 적어요. 보관함에서 복사해 와도 돼요.</p>
+      <textarea id="btext" style="min-height:200px" placeholder="기준 1번부터 순서대로 채워 주세요">${esc(draft.btext ?? sub?.text ?? '')}</textarea>
+      <button class="full big" id="bsend" style="margin-top:12px">보스에게 도전! 🐲</button></div>`}`;
+  $('#bx').onclick = () => { draft.boss = null; go('learn'); };
+  $('#btext') && ($('#btext').oninput = e => draft.btext = e.target.value);
+  $('#bsend') && ($('#bsend').onclick = async ev => {
+    const t = $('#btext').value.trim(); if (t.length < 50) return toast('조금 더 채워 주세요. 기준마다 내용이 있어야 해요');
+    $('#bsend').disabled = true;
+    S.bosssub[li] = {text:t.slice(0, 8000), at:nowIso()}; delete S.boss[li]; await save('bosssub');
+    await ask(`🐲 보스 도전 W${li + 1} "${B.t}"\n심사 기준:\n${B.r.map((r, i) => `${i + 1}. ${r}`).join('\n')}\n\n— 제출 —\n${t.slice(0, 3500)}`, `보스 W${li + 1}`, true);
+    draft.btext = ''; confetti(ev.clientX, ev.clientY, ['🐲','⚔️','✨','🔥']); toast('도전장을 보냈어요! 코치가 심사해요 ⚔️'); renderBoss(app);
+  });
+}
+
+// ── 퀴즈: 초·중급은 OX, 고급부터는 실전 상황 4지선다. 지금 마을 문제 위주로 3개. 하루 첫 판만 XP ──
 function renderQuiz(app){
   if (!draft.quiz) {
-    const pool = QUIZ.map((q, i) => i).filter(i => unlocked(QUIZ[i].lv)).sort(() => Math.random() - .5).slice(0, 3);
-    draft.quiz = {qs:pool, i:0, ans:null, right:0};
+    const open = QUIZ.map((q, i) => i).filter(i => unlocked(QUIZ[i].lv)), top = Math.max(...open.map(i => QUIZ[i].lv));
+    const near = open.filter(i => QUIZ[i].lv >= top - 1).sort(() => Math.random() - .5).slice(0, 2);
+    const rest = open.filter(i => !near.includes(i)).sort(() => Math.random() - .5);
+    draft.quiz = {qs:[...near, ...rest].slice(0, 3), i:0, ans:null, right:0};
   }
   const Z = draft.quiz, rewarded = S.xp.some(x => x.k === 'quiz:' + today());
   if (Z.i >= Z.qs.length) {
@@ -911,21 +1016,23 @@ function renderQuiz(app){
       <div class="stars">${[0, 1, 2].map(i => `<span class="${i < Z.right ? 'on' : ''}">★</span>`).join('')}</div>
       <div class="bubble">${Z.qs.length}문제 중 <b>${Z.right}개</b> 맞혔어!<br>${rewarded && !Z.gave ? '오늘 퀴즈 보상은 이미 받았어. 내일 또 와!' : `<b>+${Z.right * XP.quiz} XP</b> 획득!`}</div>
       <button class="full big" id="zagain">한 판 더 (연습)</button><button class="ghost full" id="zback">지도로</button></div>`;
-    if (!rewarded && !Z.gave) { Z.gave = true; gain('quiz:' + today(), Math.max(1, Z.right * XP.quiz), 'OX 퀴즈'); if (Z.right === 3) confetti(innerWidth / 2, innerHeight / 3, ['⭐','🌟','✨','🎉','⭐','✨']); }
+    if (!rewarded && !Z.gave) { Z.gave = true; gain('quiz:' + today(), Math.max(1, Z.right * XP.quiz), '퀴즈'); if (Z.right === 3) confetti(innerWidth / 2, innerHeight / 3, ['⭐','🌟','✨','🎉','⭐','✨']); }
     $('#zagain').onclick = () => { draft.quiz = null; renderQuiz(app); };
     $('#zback').onclick = () => { draft.quiz = null; go('learn'); };
     return;
   }
-  const q = QUIZ[Z.qs[Z.i]];
-  app.innerHTML = `<div class="qtop"><button class="ghost x" id="zx" aria-label="닫기">✕</button><div class="qbar">${Z.qs.map((_, i) => `<i class="${i < Z.i + (Z.ans !== null) ? 'on' : ''}"></i>`).join('')}</div><span class="tag" style="margin:0">${Z.i + 1}/${Z.qs.length}</span></div>
-  <p class="eyebrow">${LEVELS[q.lv].e} ${LEVELS[q.lv].t.split(' · ')[1]} 퀴즈</p><h1 style="margin:10px 0 22px">${esc(q.q)}</h1>
-  <div class="ox"><button class="o ${Z.ans === true ? (q.a ? 'right' : 'wrong') : ''}" data-ox="1" ${Z.ans !== null ? 'disabled' : ''}>O</button><button class="xx ${Z.ans === false ? (!q.a ? 'right' : 'wrong') : ''}" data-ox="0" ${Z.ans !== null ? 'disabled' : ''}>X</button></div>
-  ${Z.ans !== null ? `<div class="card ${Z.ans === q.a ? 't-sage' : 't-peach'} feedback"><h2>${Z.ans === q.a ? '정답! 🎉' : `아쉬워요! 정답은 ${q.a ? 'O' : 'X'}`}</h2><p style="margin:4px 0 0">${esc(q.ex)}</p></div><button class="full big" id="znext" style="margin-top:14px">${Z.i + 1 < Z.qs.length ? '다음 문제 →' : '결과 보기'}</button>` : ''}`;
+  const q = QUIZ[Z.qs[Z.i]], answered = Z.ans !== null, right = Z.ans === q.a;
+  const choices = q.opts
+    ? `<div class="stack">${q.opts.map((o, i) => `<button class="opt ${answered && i === q.a ? 'right' : answered && i === Z.ans ? 'wrong' : ''}" data-opt="${i}" ${answered ? 'disabled' : ''}><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`
+    : `<div class="ox"><button class="o ${Z.ans === true ? (q.a ? 'right' : 'wrong') : ''}" data-ox="1" ${answered ? 'disabled' : ''}>O</button><button class="xx ${Z.ans === false ? (!q.a ? 'right' : 'wrong') : ''}" data-ox="0" ${answered ? 'disabled' : ''}>X</button></div>`;
+  app.innerHTML = `<div class="qtop"><button class="ghost x" id="zx" aria-label="닫기">✕</button><div class="qbar">${Z.qs.map((_, i) => `<i class="${i < Z.i + answered ? 'on' : ''}"></i>`).join('')}</div><span class="tag" style="margin:0">${Z.i + 1}/${Z.qs.length}</span></div>
+  <p class="eyebrow">${LEVELS[q.lv].e} ${LEVELS[q.lv].t.split(' · ')[1]} · ${TIERS[tierOf(q.lv)].join(' ')}${q.opts ? ' · 실전 상황' : ''}</p><h1 style="margin:10px 0 22px">${esc(q.q)}</h1>
+  ${choices}
+  ${answered ? `<div class="card ${right ? 't-sage' : 't-peach'} feedback"><h2>${right ? '정답! 🎉' : `아쉬워요! 정답은 ${q.opts ? 'ABCD'[q.a] : q.a ? 'O' : 'X'}`}</h2><p style="margin:4px 0 0">${esc(q.ex)}</p></div><button class="full big" id="znext" style="margin-top:14px">${Z.i + 1 < Z.qs.length ? '다음 문제 →' : '결과 보기'}</button>` : ''}`;
   $('#zx').onclick = () => { draft.quiz = null; go('learn'); };
-  app.querySelectorAll('[data-ox]').forEach(b => b.onclick = ev => {
-    Z.ans = b.dataset.ox === '1'; if (Z.ans === q.a) { Z.right++; confetti(ev.clientX, ev.clientY, ['⭕','✨','⭐']); }
-    renderQuiz(app);
-  });
+  const pick = (v, ev) => { Z.ans = v; if (v === q.a) { Z.right++; confetti(ev.clientX, ev.clientY, ['⭕','✨','⭐']); } renderQuiz(app); };
+  app.querySelectorAll('[data-ox]').forEach(b => b.onclick = ev => pick(b.dataset.ox === '1', ev));
+  app.querySelectorAll('[data-opt]').forEach(b => b.onclick = ev => pick(+b.dataset.opt, ev));
   $('#znext') && ($('#znext').onclick = () => { Z.i++; Z.ans = null; renderQuiz(app); scrollTo(0, 0); });
 }
 
@@ -1034,7 +1141,7 @@ function renderCoach(app){
   if (pre) $('#q').focus(); else scrollTo(0, document.body.scrollHeight);
 }
 
-function go(t){ tab = t; store.set('tab', ['quest','quiz'].includes(t) ? 'learn' : t); if (t !== 'works') form = null; if (t !== 'earn') draft.canvas = null; render(); scrollTo(0, 0); }
+function go(t){ tab = t; store.set('tab', ['quest','quiz','boss'].includes(t) ? 'learn' : t); if (t !== 'works') form = null; if (t !== 'earn') draft.canvas = null; render(); scrollTo(0, 0); }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
 // 코치 답·상대 순위·보상 요청을 30초마다 새로고침 (입력 중이면 건너뜀)
 setInterval(() => { if (PW && WHO && S.profile && ['coach','home','shop'].includes(tab) && document.visibilityState === 'visible' && !document.activeElement?.matches('textarea,input')) load(); }, 30000);
