@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="ko" data-skin="lavender">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 코치">
+<meta name="theme-color" content="#f6f3fb">
+<title>AI 첫걸음 코치</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
+<style>
+/* 리서치 반영: 채도 낮춘 파스텔(라벤더·피치·세이지·버터) · 테마 선택 · 벤토 카드 · 둥근 모서리 · 떠 있는 알약 탭바 · 말랑한 버튼 · 화분 성장 보상 */
+:root{
+  --bg:#f6f3fb; --card:#ffffff; --ink:#2a2438; --sub:#6e6780; --line:#ece6f5;
+  --acc:#7d6ef0; --acc-ink:#ffffff; --acc-soft:#eeeafe;
+  --peach:#fde7de; --sage:#e2f1e7; --butter:#fff3cf; --lav:#eeeafe;
+  --ok:#3e9b76; --warn:#c0603e; --warn-soft:#fdebe3;
+  --shadow:0 6px 24px rgba(80,60,140,.08); --r:22px;
+  color-scheme:light;
+}
+:root[data-skin="peach"]{--bg:#fff6f2; --acc:#e0775b; --acc-soft:#fde7de; --line:#f6e4dc}
+:root[data-skin="sage"]{--bg:#f3f7f3; --acc:#4f9474; --acc-soft:#e2f1e7; --line:#e1ece4}
+:root[data-skin="beige"]{--bg:#f6f2ec; --acc:#8a7660; --acc-soft:#ede5da; --line:#ebe3d8; --ink:#2e2a25; --sub:#776d62}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17141f; --card:#221e2d; --ink:#f1edf8; --sub:#ada5bf; --line:#322c40;
+  --acc-soft:color-mix(in srgb,var(--acc) 24%,#221e2d);
+  --peach:#3a2a28; --sage:#22332b; --butter:#38321f; --lav:#2c2742; --warn-soft:#3a2618; --warn:#f0a07a;
+  --shadow:0 6px 24px rgba(0,0,0,.3); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#17141f; --card:#221e2d; --ink:#f1edf8; --sub:#ada5bf; --line:#322c40;
+  --acc-soft:color-mix(in srgb,var(--acc) 24%,#221e2d);
+  --peach:#3a2a28; --sage:#22332b; --butter:#38321f; --lav:#2c2742; --warn-soft:#3a2618; --warn:#f0a07a;
+  --shadow:0 6px 24px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em}
+body{padding:0 16px calc(104px + env(safe-area-inset-bottom,0px))}
+main{max-width:560px;margin:0 auto;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+h1{font:700 25px/1.35 "Gowun Batang",serif;margin:2px 0 4px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:17px;font-weight:700;margin:0 0 4px;text-wrap:balance}
+p{margin:6px 0}
+.sub{color:var(--sub);font-size:14px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--acc)}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.stack{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.bento .wide{grid-column:span 2}
+.t-peach{background:var(--peach)} .t-sage{background:var(--sage)} .t-butter{background:var(--butter)} .t-lav{background:var(--lav)}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--acc-soft);color:var(--acc);margin:0 4px 4px 0;font-weight:600}
+.tag.ok{background:var(--sage);color:var(--ok)} .tag.warn{background:var(--warn-soft);color:var(--warn)}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:16px;padding:12px 16px;background:var(--acc);color:var(--acc-ink);cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s cubic-bezier(.3,1.6,.6,1),filter .15s}
+button:active,.btn:active{transform:scale(.95)}
+button.ghost,.btn.ghost{background:var(--acc-soft);color:var(--acc)}
+button.full{width:100%;padding:15px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;background:var(--card);color:var(--ink);outline:none;transition:border-color .2s}
+input:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:90px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.chip{padding:10px 14px;border-radius:99px;background:var(--bg);color:var(--ink);font-weight:500;border:1.5px solid var(--line)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.bar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--card) 60%,transparent);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .6s cubic-bezier(.3,1.3,.6,1)}
+/* 화분: 미션 수에 따라 씨앗→새싹→잎→봉오리→꽃 */
+.hero{display:flex;gap:16px;align-items:center}
+.pot{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:48px;background:var(--card);box-shadow:var(--shadow);animation:sway 4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.stamp{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:15px;border:1.5px dashed color-mix(in srgb,var(--ink) 18%,transparent);color:var(--sub)}
+.stamp.on{border:0;background:var(--acc);color:var(--acc-ink);transform:rotate(-8deg)}
+.prompt{background:var(--bg);border-radius:16px;padding:14px;white-space:pre-wrap;font-size:14px;margin:10px 0;border-left:4px solid var(--acc)}
+ol,ul{padding-left:20px;margin:8px 0} li{margin:3px 0}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.mission summary{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);font-weight:700}
+.done .num{background:var(--acc);color:var(--acc-ink);transform:rotate(-8deg)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.facts div{background:var(--bg);border-radius:14px;padding:9px;font-size:12px;color:var(--sub)}
+.facts b{display:block;color:var(--ink);font-size:13.5px;font-variant-numeric:tabular-nums}
+.big-emoji{font-size:28px;line-height:1}
+nav{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:528px;margin:0 auto;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:99px;box-shadow:0 10px 30px rgba(60,40,110,.16);display:flex;padding:6px;z-index:5}
+nav button{flex:1;background:none;color:var(--sub);padding:7px 0;font-size:12px;border-radius:99px;font-weight:600}
+nav button.on{background:var(--acc-soft);color:var(--acc)}
+nav span{display:block;font-size:19px;line-height:1.25}
+.thread{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.msg{max-width:84%;padding:11px 14px;border-radius:20px;white-space:pre-wrap;word-break:break-word;box-shadow:var(--shadow)}
+.msg.wife{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:6px}
+.msg.claude{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
+.msg small{display:block;opacity:.7;font-size:11px;margin-top:4px}
+.who{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin-bottom:-4px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:9;white-space:nowrap}
+.err{color:var(--warn);font-size:14px}
+.skins{display:flex;gap:10px;margin-top:8px}
+.skin{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}
+.skin.on{box-shadow:0 0 0 2.5px var(--ink)}
+.confetti{position:fixed;font-size:22px;pointer-events:none;z-index:10;animation:pop 1.1s ease-out forwards}
+@keyframes pop{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){.pot,.confetti{animation:none}.confetti{display:none}}
+/* v3: 레벨 · 결과물 보관함 · 수익화 노트 */
+.lv{display:flex;gap:12px;align-items:center;margin:26px 0 2px}
+.lv .badge{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--card);box-shadow:var(--shadow)}
+.lv h2{margin:0}
+.tool{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--butter);color:var(--ink);font-weight:600;margin:6px 0 2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border-radius:18px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:21px;font-variant-numeric:tabular-nums;color:var(--acc)}
+.stat span{font-size:12px;color:var(--sub)}
+.steps5{display:flex;gap:4px;margin:12px 0 4px}
+.steps5 div{flex:1;text-align:center;font-size:11px;color:var(--sub)}
+.steps5 i{display:block;height:8px;border-radius:99px;background:var(--line);margin-bottom:4px}
+.steps5 .on i{background:var(--acc)} .steps5 .on{color:var(--ink);font-weight:600}
+select{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);color:var(--ink)}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.work-body{white-space:pre-wrap;font-size:14px;max-height:180px;overflow:auto;background:var(--bg);border-radius:14px;padding:12px;margin:8px 0}
+.empty{text-align:center;padding:28px 18px}
+.empty .big-emoji{font-size:40px}
+nav button{font-size:11px}
+/* v4: 둘이 같이 · XP · 리그 · 배지 · 보상 상점 · 캐릭터 꾸미기 · 생각 노트 */
+.msg.mine{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:6px}
+.pick{display:flex;flex-direction:column;align-items:center;padding:26px 12px;color:var(--ink)}
+.tool.xp{background:var(--acc-soft);color:var(--acc)}
+.goal{display:flex;gap:14px;align-items:center}
+.ring{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*360deg),var(--line) 0)}
+.ring b{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-variant-numeric:tabular-nums;color:var(--acc)}
+.lg{display:flex;align-items:center;gap:8px;margin-top:10px}
+.lg .rk{width:22px;text-align:center;font-weight:700;color:var(--sub)}
+.lg b{width:64px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg .bar{flex:1;margin:0;background:var(--line)}
+.lg .pts{width:48px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.lg.me b,.lg.me .pts{color:var(--acc)}
+.lg .ava{flex:none}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin-top:10px}
+.bd{text-align:center;font-size:11px;color:var(--sub);line-height:1.3}
+.bd i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 4px;border-radius:50%;font-size:22px;font-style:normal;background:var(--bg);filter:grayscale(1);opacity:.4}
+.bd.on{color:var(--ink);font-weight:600}
+.bd.on i{filter:none;opacity:1;background:var(--butter);box-shadow:var(--shadow)}
+.shop{display:flex;gap:12px;align-items:center}
+.shop .bar{height:6px;margin:8px 0 0}
+button.mini{padding:6px 10px;font-size:12px}
+.coinbox{display:flex;gap:14px;align-items:center}
+.coinbox b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
+.think{background:var(--butter);border-radius:16px;padding:4px 12px 12px;margin-top:12px}
+.lv.lock{opacity:.55}
+.locked{margin:8px 0 0 56px}
+.xpfloat{position:fixed;transform:translate(-50%,-50%);font-weight:800;font-size:20px;color:var(--acc);pointer-events:none;z-index:11;animation:up 1.2s ease-out forwards;text-shadow:0 2px 0 var(--card)}
+@keyframes up{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-80px}}
+.levelup{position:fixed;inset:0;background:rgba(20,15,35,.45);display:grid;place-items:center;z-index:20;padding:16px}
+.levelup .card{max-width:340px;width:100%;text-align:center;animation:bounce .5s cubic-bezier(.3,1.6,.6,1)}
+@keyframes bounce{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.ava-wrap{flex:none;border-radius:50%;box-shadow:var(--shadow);line-height:0;animation:sway 4s ease-in-out infinite}
+.ava .ava-body{transform-origin:60px 100px;animation:squish 2.6s ease-in-out infinite}
+@keyframes squish{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
+.lg .ava .ava-body,.item .ava .ava-body{animation:none}
+.closet-top{text-align:center;margin-top:6px}
+.ava-wrap.big{display:inline-block}
+.closet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.item{background:var(--card);color:var(--ink);box-shadow:var(--shadow);border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent}
+.item b{font-size:13px} .item small{font-size:11px;color:var(--sub);font-weight:600;text-align:center;line-height:1.3}
+.item.on{border-color:var(--acc)} .item.on small{color:var(--acc)}
+.item.lock{opacity:.5}
+@media (prefers-reduced-motion:reduce){.ava-wrap,.ava .ava-body,.xpfloat,.levelup .card{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"><p class="sub">불러오는 중…</p></main>
+<nav id="nav" hidden>
+  <button data-tab="home"><span>🌷</span>오늘</button>
+  <button data-tab="learn"><span>🗺️</span>로드맵</button>
+  <button data-tab="works"><span>🗂️</span>보관함</button>
+  <button data-tab="earn"><span>🏪</span>사업</button>
+  <button data-tab="coach"><span>💬</span>코치</button>
+</nav>
+<script>
+// ── 로드맵: "묻는 사람" → "맡기는 사람" → "만드는 사람" → "혼자 사업하는 사람" ──
+// 미션마다 think(생각 노트 질문): 내 말로 한 줄 써야 완료 → AI에 기대기만 하지 않고 생각 근육을 키움
+const LEVELS = [
+  {e:'💬', t:'1단계 · 잘 묻기', d:'한 번 묻고 끝내지 않고, 주고받으며 결과를 키워요.'},
+  {e:'📎', t:'2단계 · 맡기기', d:'파일·사진·목소리·검색까지. 타이핑 없이도 일을 맡겨요.'},
+  {e:'🧑‍💼', t:'3단계 · 내 비서 만들기', d:'매번 설명하지 않아도 나를 아는 AI를 만들어요.'},
+  {e:'🎨', t:'4단계 · 결과물 만들기', d:'글을 넘어 이미지·발표자료·콘텐츠까지 직접 만들어요.'},
+  {e:'🤖', t:'5단계 · 에이전트에게 일 시키기', d:'목표만 주면 AI가 여러 단계를 알아서 해요. 나는 지시하고 검증해요.'},
+  {e:'🛠️', t:'6단계 · 내 앱 만들기', d:'코딩을 몰라도 말로 앱을 만드는 시대예요. 직접 만들고 세상에 공개해요.'},
+  {e:'🏪', t:'7단계 · 혼자서 사업하기', d:'고객 찾기 → 상품 → 판매 페이지 → 홍보 → 첫 판매. AI 팀과 함께 혼자서 다 해요.'},
+  {e:'🧠', t:'8단계 · AGI 시대의 나', d:'AI가 더 똑똑해질수록 중요한 건 내 판단력이에요. 생각하는 힘을 지켜요.'},
+];
+const LEARN = [
+  {id:'L1', lv:0, t:'나를 알려주고 시작하기', tool:'ChatGPT · Claude 아무거나', out:'내 일에서 AI 쓸 곳 5가지',
+   why:'AI는 검색창이 아니라 비서예요. 나를 소개하면 답이 확 달라져요.',
+   steps:['ChatGPT 또는 Claude 앱을 열어요 (무료로 충분해요)','아래 문장의 ○○를 내 상황으로 바꿔 붙여 넣어요','나온 5가지 중 내일 써볼 1개를 골라 결과물로 저장해요'],
+   p:'나는 ○○ 회사에서 ○○ 일을 하는 직장인이야. AI를 처음 제대로 배우고 있어.\n내 일에서 AI로 시간을 줄일 수 있는 일 5가지를 알려줘.\n각각 AI에게 어떻게 부탁하면 되는지 예시 문장도 같이 써줘.',
+   think:'AI가 준 5가지 중 "이건 틀렸다/나한텐 안 맞다" 싶은 게 있었나요? 왜 그렇게 생각했나요?'},
+  {id:'L2', lv:0, t:'좋은 부탁 공식: 역할·상황·요청·형식', tool:'아무 AI', out:'발표 목차',
+   why:'"보고서 써줘"와 4요소를 넣은 부탁은 결과가 완전히 달라요.',
+   steps:['먼저 "다음 주 팀 회의 발표 목차 써줘"라고만 물어봐요','새 대화에서 아래 문장으로 다시 물어봐요','두 결과를 비교하고 좋은 쪽을 저장해요'],
+   p:'[역할] 너는 10년 차 기획팀장이야.\n[상황] 나는 다음 주 팀 회의에서 상반기 업무를 발표해야 해. 듣는 사람은 팀장님과 동료 6명이야.\n[요청] 발표 목차를 만들어줘.\n[형식] 5개 항목, 항목마다 한 줄 설명, 표로.',
+   think:'두 결과가 달랐던 이유를 내 말로 설명해 보세요. 4요소 중 어떤 게 가장 큰 차이를 만들었나요?'},
+  {id:'L3', lv:0, t:'한 번에 끝내지 않기', tool:'아무 AI', out:'3번 다듬은 회사 메일',
+   why:'고수는 첫 답을 그대로 쓰지 않아요. 3번 다듬고, AI가 나에게 먼저 질문하게 해요.',
+   steps:['아래 문장을 보내면 AI가 먼저 질문해요. 대답해 주세요','나온 메일에 "더 짧게" → "더 정중하게" → "핵심 요청을 맨 앞으로" 순서로 고쳐 달라고 해요','마지막 버전을 저장해요'],
+   p:'거래처에 보낼 메일을 같이 쓰고 싶어.\n바로 쓰지 말고, 좋은 메일을 쓰는 데 필요한 정보를 나에게 3가지만 먼저 물어봐줘.',
+   think:'AI가 먼저 물어본 3가지 중, 내가 미리 생각하지 못했던 건 뭐였나요?'},
+  {id:'L4', lv:1, t:'파일·사진 올려서 일 시키기', tool:'📎 첨부 버튼', out:'할 일 정리표',
+   why:'긴 문서를 복사할 필요 없어요. PDF·엑셀·사진을 그대로 올리면 돼요.',
+   steps:['회의록·공지 PDF나 화이트보드 사진을 준비해요 (회사 기밀은 빼기)','AI 앱 입력창의 📎 또는 ＋ 버튼으로 첨부해요','아래 문장을 같이 보내고, 나온 표를 저장해요'],
+   p:'첨부한 자료를 3줄로 요약해줘.\n그리고 내가 해야 할 일을 [할 일 | 마감 | 누구에게] 표로 정리해줘.\n자료에 없는 내용은 지어내지 말고 "확인 필요"라고 써줘.',
+   think:'원본과 비교해서 AI 요약이 빠뜨리거나 잘못 읽은 게 있었나요? 없었다면 어떻게 확인했나요?'},
+  {id:'L5', lv:1, t:'말로 하는 AI (음성 모드)', tool:'🎙️ 음성 대화', out:'아이디어 메모',
+   why:'출퇴근길에 말로 생각을 정리할 수 있어요. 타이핑보다 생각이 훨씬 많이 나와요.',
+   steps:['앱의 음성(🎙️ 또는 파형) 버튼을 눌러 대화를 시작해요','"내가 요즘 관심 있는 걸로 부업 아이디어를 같이 생각해보자"라고 말해요','10분 대화 후 아래 문장으로 정리를 부탁하고 저장해요'],
+   p:'지금까지 우리가 나눈 대화에서 나온 아이디어를 정리해줘.\n[아이디어 | 왜 좋은지 | 첫 행동] 표로, 해볼 만한 순서대로.',
+   think:'정리된 아이디어 중 AI가 아니라 "내 입에서" 나온 건 어떤 거였나요?'},
+  {id:'L6', lv:1, t:'조사 맡기기 (검색·심층 리서치)', tool:'🔍 웹 검색 · 심층 리서치', out:'출처 있는 조사 보고서',
+   why:'AI가 직접 인터넷을 찾아보고 출처까지 달아 보고서를 만들어요. 단, 출처는 꼭 눌러서 확인해요.',
+   steps:['검색 기능(🌐, 웹 검색, 심층 리서치)을 켜요','아래 문장으로 조사를 맡겨요','출처 링크 2개 이상을 직접 열어 확인하고 저장해요'],
+   p:'요즘 직장인들이 퇴근 후 하는 부업 중 AI를 활용하는 사례를 조사해줘.\n- 실제 사례 5가지\n- 각각 시작 비용, 첫 수익까지 걸린 시간, 주의할 점\n- 모든 내용에 출처 링크\n과장된 광고성 글은 빼줘.',
+   think:'직접 열어본 출처가 AI 설명과 같았나요? 다르거나 과장된 곳이 있었다면 적어 보세요.'},
+  {id:'L7', lv:2, t:'맞춤 지침 설정하기', tool:'⚙️ 설정 > 맞춤 지침 / 개인 설정', out:'내 맞춤 지침 문장',
+   why:'한 번 써두면 모든 대화에서 AI가 나를 알고 시작해요. "챗봇"이 "내 비서"로 바뀌는 순간이에요.',
+   steps:['아래 문장으로 내 지침 초안을 받아요','ChatGPT: 설정 > 개인 맞춤 설정 / Claude: 설정 > 프로필 에 붙여 넣어요 🔸(메뉴 이름은 버전마다 조금 달라요)','새 대화에서 "나에 대해 아는 걸 말해줘"로 확인해요'],
+   p:'AI에게 줄 "맞춤 지침"을 같이 만들고 싶어.\n나에 대해 필요한 걸 하나씩 질문해줘 (직업, 말투 취향, 자주 하는 일, 싫어하는 답변 스타일 등).\n다 물어본 뒤 설정에 붙여 넣을 수 있게 300자 안으로 정리해줘.',
+   think:'지침을 넣기 전과 후, 같은 질문의 답이 어떻게 달라졌나요?'},
+  {id:'L8', lv:2, t:'프로젝트(전용 방) 만들기', tool:'📁 프로젝트', out:'프로젝트 이름과 지침',
+   why:'"블로그 비서", "보고서 비서"처럼 목적별 방을 만들고 자료를 넣어두면 매번 설명할 필요가 없어요.',
+   steps:['ChatGPT 또는 Claude에서 "프로젝트"를 새로 만들어요','아래 문장으로 그 방의 지침을 받아 붙여 넣어요','참고 자료(내가 쓴 글, 회사 양식 등)를 1개 올리고 첫 작업을 시켜봐요'],
+   p:'내가 ○○용 AI 프로젝트를 만들려고 해.\n이 프로젝트에 넣을 지침을 써줘.\n- 이 비서의 역할\n- 항상 지킬 규칙 5개 (말투, 길이, 형식 등)\n- 결과를 내기 전에 나에게 확인할 것',
+   think:'이 프로젝트가 있으면 앞으로 일주일에 몇 분을 아낄 수 있을까요? 계산해 보세요.'},
+  {id:'L9', lv:2, t:'나만의 프롬프트 노트', tool:'아이폰 메모', out:'자주 쓰는 부탁 템플릿 3개',
+   why:'잘 된 부탁을 저장해두면 매번 처음부터 안 써도 돼요. AI를 "도구"로 만드는 습관이에요.',
+   steps:['지금까지 결과가 좋았던 부탁 3개를 골라요','아래 문장으로 템플릿으로 다듬어요','아이폰 메모에 "AI 부탁 모음"으로 저장하고, 여기 결과물로도 남겨요'],
+   p:'내가 자주 쓰는 부탁을 템플릿으로 다듬어줘. 앞으로 [ ] 안만 바꿔서 계속 쓸 수 있게.\n\n(여기에 잘 됐던 부탁 붙여 넣기)',
+   think:'결과가 좋았던 부탁들의 공통점은 뭐였나요? 나만의 규칙 한 줄로 만들어 보세요.'},
+  {id:'L10', lv:3, t:'이미지 만들기', tool:'🖼️ 이미지 생성 (ChatGPT 등)', out:'만든 이미지 (설명·링크)',
+   why:'블로그 썸네일, 인스타 카드, 발표 표지를 직접 만들 수 있어요.',
+   steps:['이미지 생성이 되는 AI(ChatGPT 등)를 열어요','아래 문장의 ○○를 바꿔 보내요','마음에 들 때까지 "색을 더 따뜻하게", "글자 빼고"처럼 고쳐요. 사진 앱에 저장하고 여기엔 설명을 남겨요'],
+   p:'블로그 썸네일 이미지를 만들어줘.\n- 주제: ○○\n- 분위기: 따뜻하고 깔끔한 파스텔 톤\n- 비율: 가로형 16:9\n- 글자는 넣지 말고, 가운데에 여백을 둬줘',
+   think:'원하는 이미지를 얻으려고 어떤 단어를 바꿨을 때 가장 크게 달라졌나요?'},
+  {id:'L11', lv:3, t:'발표자료·카드뉴스 초안', tool:'AI + 캔바', out:'슬라이드 구성안',
+   why:'AI로 장별 구성과 문구를 만들고 캔바에 옮기면 반나절 일이 30분이 돼요.',
+   steps:['아래 문장으로 구성안을 받아요','"3장을 더 쉽게", "숫자 예시 넣어줘"로 다듬어요','캔바(무료)에 옮겨보거나, 구성안만이라도 저장해요'],
+   p:'○○ 주제로 인스타 카드뉴스 7장을 기획해줘.\n장마다 [제목 | 본문 2줄 | 들어갈 그림 설명] 표로.\n대상은 30대 직장인, 말투는 친근하게.',
+   think:'7장 중 내가 직접 고친 장은 어디였고, 왜 AI 버전이 부족했나요?'},
+  {id:'L12', lv:3, t:'내 경험으로 콘텐츠 아이디어 20개', tool:'아무 AI', out:'콘텐츠 아이디어 목록',
+   why:'사업의 출발점은 "내가 이미 아는 것"이에요. AI는 그걸 꺼내주는 데 강해요.',
+   steps:['내 직업·취미·주변에서 자주 받는 질문을 떠올려요','아래 문장으로 아이디어를 받아요','가장 끌리는 3개에 표시해서 저장해요'],
+   p:'나는 ○○ 일을 ○년 했고, ○○를 좋아해. 주변에서 ○○에 대해 자주 물어봐.\n이 경험으로 만들 수 있는 블로그 글 주제, 전자책 주제, 크몽에 올릴 서비스 아이디어를 각각 7개씩 알려줘.\n초보도 시작하기 쉬운 순서로.',
+   think:'고른 3개는 왜 "남이 아니라 내가" 해야 잘할 수 있나요?'},
+  {id:'L13', lv:4, t:'반복 업무 하나 통째로 맡기기', tool:'프로젝트 + 템플릿', out:'업무 템플릿과 체크리스트',
+   why:'매주 하는 보고·정리를 AI용 템플릿으로 만들어두면, 다음부터는 자료만 넣으면 끝나요.',
+   steps:['매주(매달) 반복하는 업무 1개를 골라요','아래 문장으로 템플릿을 만들어요','다음 번에 실제로 써보고 걸린 시간을 결과물에 적어요'],
+   p:'내가 매주 하는 업무는 ○○야. 보통 ○○ 자료를 보고 ○○ 형식으로 정리해.\n다음부터는 자료만 붙여 넣으면 바로 결과가 나오게\n1) AI에게 줄 템플릿 부탁문\n2) 결과를 내가 확인할 체크리스트 5개\n를 만들어줘.',
+   think:'이 업무에서 AI에게 절대 맡기면 안 되는 부분은 어디인가요? 이유는요?'},
+  {id:'L16', lv:4, t:'에이전트에게 여러 단계 일 맡기기', tool:'🤖 에이전트 모드 · 심층 리서치 🔸', out:'한 번에 받은 조사·비교표·계획',
+   why:'AI가 스스로 검색하고, 비교하고, 표까지 만드는 "에이전트"가 이미 있어요. 하나씩 묻지 말고 목표만 주면 돼요.',
+   steps:['ChatGPT 에이전트 모드나 심층 리서치를 켜요 🔸(요금제·메뉴 이름이 달라질 수 있어요)','아래처럼 "목표 + 조건 + 결과 형식"을 한 번에 줘요','중간에 AI가 물어보면 답하고, 최종 결과를 저장해요'],
+   p:'다음 달 주말에 가족과 갈 1박 2일 국내 여행을 준비해줘.\n- 서울에서 2시간 이내 후보 3곳을 조사해서 비교표로\n- 가장 좋은 1곳의 시간대별 일정표\n- 숙소·식비·교통 예산표\n모든 정보에 출처를 달고, 확실하지 않은 건 표시해줘.',
+   think:'예전 방식(하나씩 질문)과 비교해 무엇이 빨라졌고, 무엇을 내가 꼭 다시 확인해야 했나요?'},
+  {id:'A1', lv:4, t:'AI에게 정해진 시간에 일 시키기', tool:'⏰ 예약 작업(Tasks) 🔸', out:'매일·매주 자동으로 오는 브리핑',
+   why:'내가 묻지 않아도 AI가 정해진 시간에 일을 해서 보내줘요. "도구"가 "직원"이 되는 첫걸음이에요.',
+   steps:['ChatGPT의 예약 작업(Tasks) 기능을 찾아요 🔸(없으면 "매일 아침 이 부탁을 다시 보내는 습관"으로 대신해요)','아래 문장의 ○○를 바꿔 예약해요','일주일 받아보고, 쓸모 있었는지 결과물에 적어요'],
+   p:'매주 월요일 아침 7시에 다음을 정리해서 알려줘.\n- ○○ 분야(예: 육아용품, 재테크) 지난주 주요 소식 5개, 출처 포함\n- 그중 블로그나 인스타 글감으로 쓸 만한 것 2개와 제목 예시\n3분 안에 읽을 수 있게 짧게.',
+   think:'매일(매주) 반복하는 일 중에 이렇게 "예약"으로 바꿀 수 있는 게 또 뭐가 있을까요?'},
+  {id:'L17', lv:4, t:'AI 답을 검증하는 습관', tool:'아무 AI + 출처 확인', out:'나만의 검증 체크리스트',
+   why:'AI는 그럴듯하게 틀릴 때가 있어요. 일을 맡길수록 "확인하는 습관"이 실력이 돼요.',
+   steps:['최근 AI에게 받은 답 하나(숫자·사실이 있는 것)를 골라요','아래 문장으로 AI 스스로 약점을 찾게 해요','출처를 직접 열어 확인하고, 나만의 체크리스트 3줄을 저장해요'],
+   p:'방금 네 답에서 틀렸을 가능성이 있는 부분을 모두 찾아줘.\n- 각각 왜 불확실한지\n- 내가 직접 확인하는 방법 (어디서, 무엇을)\n- 확실한 것과 추측인 것을 나눠서 표로',
+   think:'실제로 틀린 게 있었나요? AI가 틀리기 쉬운 상황을 한 문장으로 정리해 보세요.'},
+  {id:'B1', lv:5, t:'말로 첫 미니앱 만들기', tool:'Claude (아티팩트) · ChatGPT (캔버스)', out:'내가 매일 쓰는 미니앱',
+   why:'"이런 앱 만들어줘"라고 말하면 AI가 실제로 돌아가는 앱을 만들어줘요. 코딩을 몰라도 돼요.',
+   steps:['Claude(claude.ai)를 열어요. 결과가 오른쪽에 앱으로 바로 떠요','아래 문장의 ○○를 내가 진짜 쓸 용도로 바꿔요 (가계부, 아이 일정, 장보기 목록 등)','앱이 뜨면 직접 눌러보고 "버튼을 더 크게"처럼 3번 고쳐요'],
+   p:'나만 쓸 간단한 웹앱을 만들어줘.\n- 용도: ○○ (예: 매일 지출 기록하고 이번 달 합계 보기)\n- 폰에서 쓰기 편하게, 한 화면으로\n- 입력한 내용은 저장돼서 다시 열어도 남아 있게\n- 파스텔 톤, 글씨는 크게\n먼저 만들 화면을 3줄로 설명하고, 내가 좋다고 하면 만들어줘.',
+   think:'만들기 전에 상상한 앱과 실제 앱이 어떻게 달랐나요? 처음 부탁에 무엇을 더 썼으면 좋았을까요?'},
+  {id:'B2', lv:5, t:'앱 기획서 한 장 쓰기', tool:'아무 AI', out:'1페이지 앱 기획서',
+   why:'잘 만드는 사람은 만들기 전에 "누가, 왜, 무엇을"을 정해요. 이게 있어야 AI가 원하는 걸 만들어요.',
+   steps:['내 일·생활에서 "이런 게 있으면 좋겠다" 싶은 앱을 하나 떠올려요','아래 문장으로 AI에게 인터뷰를 받아요','완성된 기획서를 저장해요 (다음 미션에서 써요)'],
+   p:'내가 만들고 싶은 앱이 있어: ○○\n기획서를 같이 쓰자. 나에게 한 번에 하나씩 질문해줘.\n다 물어본 뒤 1페이지로 정리해줘:\n- 누가 쓰나 / 어떤 불편을 해결하나\n- 꼭 필요한 기능 3개 (그 이상은 빼기)\n- 일부러 안 만들 것\n- 잘 됐다는 기준',
+   think:'"일부러 안 만들 것"에 무엇을 넣었나요? 빼는 게 왜 중요할까요?'},
+  {id:'B3', lv:5, t:'남이 써보게 하고 고치기', tool:'Claude · ChatGPT', out:'피드백 반영한 2번째 버전',
+   why:'만든 사람 눈에는 불편이 안 보여요. 다른 사람이 써보는 순간 진짜 문제가 보여요.',
+   steps:['B1·B2로 만든 앱을 가족·친구 1명에게 써보게 해요 (설명 없이!)','헤맨 곳, 불편하다고 한 곳을 그대로 적어요','아래 문장으로 AI에게 고쳐 달라고 하고 2번째 버전을 저장해요'],
+   p:'내 앱을 다른 사람이 써봤는데 이런 반응이 있었어:\n1) ○○\n2) ○○\n3) ○○\n각 문제의 원인을 추측해주고, 가장 적게 바꿔서 해결하는 방법으로 고쳐줘.\n고친 부분을 목록으로 알려줘.',
+   think:'다른 사람이 헤맨 곳 중 "나는 전혀 예상 못 한 것"은 무엇이었나요?'},
+  {id:'B4', lv:5, t:'세상에 공개하기', tool:'Claude 공유 링크 · 노코드 앱 빌더 🔸', out:'누구나 열 수 있는 링크',
+   why:'링크 하나면 누구나 내 앱을 써요. 혼자 만든 게 "서비스"가 되는 순간이에요.',
+   steps:['Claude에서 만든 앱은 공유(Publish) 버튼으로 링크를 만들 수 있어요 🔸(메뉴는 바뀔 수 있어요)','더 키우고 싶으면 Lovable, Bolt 같은 노코드 앱 빌더에 기획서를 넣어 만들어요 🔸','링크를 3명에게 보내고 반응을 결과물에 적어요. 개인정보·회사 자료는 절대 넣지 않아요'],
+   p:'이 앱을 다른 사람들에게 공개하려고 해.\n공개하기 전에 확인할 것을 체크리스트로 만들어줘.\n- 개인정보나 민감한 내용이 들어가 있지 않은지\n- 처음 보는 사람도 바로 쓸 수 있는지 (첫 화면 설명 문구 제안)\n- 앱 이름 후보 5개와 한 줄 소개',
+   think:'내 앱을 돈 주고 쓸 사람이 있다면 누구일까요? 없다면 무엇이 바뀌어야 할까요?'},
+  {id:'C1', lv:6, t:'팔 것 정하기: 내 강점 × 남의 고민', tool:'아무 AI', out:'사업 아이템 후보 3개',
+   why:'혼자 하는 사업은 "내가 잘하는 것"과 "남이 돈 내고 해결하고 싶은 고민"이 만나는 곳에서 시작해요.',
+   steps:['아래 문장을 보내고 AI의 질문에 솔직하게 답해요','나온 후보 3개를 저장해요','마음에 드는 1개로 사업 탭에서 노트를 시작해요'],
+   p:'나와 함께 1인 사업 아이템을 찾자.\n나에게 질문을 하나씩 해서 다음을 알아내줘: 내 경력·기술, 주변에서 자주 받는 부탁, 시간과 예산.\n그 다음 [아이템 | 누가 살까 | 왜 나여야 하나 | 첫 수익까지 걸릴 시간 | 위험] 표로 3개를 제안해줘.\n직장 다니면서 할 수 있는 것만.',
+   think:'3개 중 하나를 고른 이유를 "돈" 말고 다른 기준으로도 설명해 보세요.'},
+  {id:'C2', lv:6, t:'고객에게 먼저 묻기', tool:'AI + 실제 사람 3명', out:'고객 인터뷰 기록',
+   why:'만들기 전에 물어보면 몇 달을 아껴요. 성공한 1인 사업가들의 공통 습관이에요.',
+   steps:['아래 문장으로 인터뷰 질문을 받아요','내 고객이 될 만한 사람 3명에게 실제로 물어봐요 (카톡도 괜찮아요)','답을 붙여 넣고 AI에게 공통점을 찾게 한 뒤 저장해요'],
+   p:'내 사업 아이템은 ○○이고, 고객은 ○○야.\n이 사람들이 진짜 돈을 낼지 알아보는 인터뷰 질문 5개를 만들어줘.\n규칙: "이거 사실래요?"처럼 답이 정해진 질문 말고, 과거에 실제로 한 행동을 묻는 질문으로.',
+   think:'인터뷰에서 내 예상과 가장 달랐던 답은 무엇이었나요? 그래서 무엇을 바꿀 건가요?'},
+  {id:'C3', lv:6, t:'상품·가격 만들고 깐깐하게 검토받기', tool:'아무 AI', out:'상품 소개글 + 가격표',
+   why:'칭찬만 하는 AI 말고, 일부러 까다로운 고객이 되게 하면 상품 수준이 확 올라가요.',
+   steps:['아래 문장 위쪽으로 상품 소개글과 가격 3단계를 받아요','같은 대화에 "이제 까다로운 고객이 돼서 평가해줘"를 보내요','지적대로 고친 버전을 저장해요'],
+   p:'내 상품: ○○ / 고객: ○○ / 고객의 고민: ○○\n1) 상품 소개글을 써줘 (제목, 이런 분께, 받는 것, 진행 방식, 후기 자리)\n2) 가격을 3단계로 제안해줘 (기본·추천·프리미엄, 각각 무엇이 다른지)\n3) 그 다음 까다로운 고객 입장에서 10점 만점으로 냉정하게 평가하고, 가장 약한 부분 3개와 고칠 방법을 알려줘. 칭찬은 빼고.',
+   think:'AI가 지적한 약점 중 동의하지 않는 게 있었나요? 왜 내 판단이 맞다고 생각하나요?'},
+  {id:'C4', lv:6, t:'판매 페이지 만들기', tool:'Claude · 노코드 빌더 🔸 + 구글폼', out:'판매 페이지 링크',
+   why:'6단계에서 배운 "말로 만들기"로 판매 페이지까지 직접 만들어요. 디자이너·개발자 없이요.',
+   steps:['C3의 소개글을 준비해요','아래 문장으로 한 장짜리 판매 페이지를 만들고 B4처럼 링크로 공개해요','신청은 구글폼이나 카카오톡 오픈채팅으로 받아요 (결제는 처음엔 계좌이체도 괜찮아요)'],
+   p:'아래 상품 소개글로 한 장짜리 판매 페이지(랜딩 페이지)를 만들어줘.\n- 폰에서 보기 좋게, 따뜻하고 신뢰감 있는 디자인\n- 맨 위: 고객의 고민을 찌르는 한 문장\n- 중간: 받는 것, 진행 방식, 가격표\n- 맨 아래: "신청하기" 버튼 (링크는 내가 나중에 넣을게)\n\n(여기에 소개글 붙여 넣기)',
+   think:'처음 보는 사람이 이 페이지를 5초 봤을 때 무엇을 기억할까요? 그게 내가 원한 메시지인가요?'},
+  {id:'C5', lv:6, t:'콘텐츠 한 번 만들고 다섯 번 쓰기', tool:'아무 AI', out:'5개 채널용 홍보 콘텐츠',
+   why:'혼자 하는 사업은 홍보할 시간이 부족해요. 글 하나를 AI로 여러 형태로 바꾸면 하루 치 홍보가 끝나요.',
+   steps:['내 사업과 관련된 경험 하나를 짧게 써요 (5줄이면 충분)','아래 문장으로 5가지로 바꿔요','하나라도 실제로 올리고, 반응을 결과물에 적어요'],
+   p:'아래 내 경험 글을 다음 5가지로 바꿔줘. 말투는 친근하게, 과장 없이.\n1) 네이버 블로그 글 (제목 3개 후보 + 본문)\n2) 인스타 카드뉴스 5장 문구\n3) 스레드 짧은 글 3개\n4) 30초 쇼츠 대본\n5) 지인에게 보낼 카톡 소개 메시지\n마지막엔 판매 페이지로 자연스럽게 이어지게.\n\n(여기에 내 경험 붙여 넣기)',
+   think:'5개 중 반응이 가장 좋았던(좋을 것 같은) 건 무엇이고, 이유는 뭘까요?'},
+  {id:'C6', lv:6, t:'30일 실행 계획과 첫 판매', tool:'아무 AI', out:'30일 계획표 + 주간 회고',
+   why:'"뭘 해야 할지 모르겠다"를 날짜별 할 일로 바꾸고, 매주 돌아보며 고쳐요. 첫 판매는 숫자보다 경험이에요.',
+   steps:['아래 문장으로 30일 계획을 받아요','하루 30분에 맞게 줄여 달라고 한 뒤 저장해요','매주 일요일 "이번 주 한 것 / 배운 것 / 다음 주 바꿀 것"을 코치에게 보내요'],
+   p:'나는 직장인이고 평일 저녁 30분, 주말 2시간을 쓸 수 있어.\n내 상품 ○○로 첫 판매를 하기까지 30일 계획을 [날짜 | 할 일 | 걸리는 시간 | 끝났다는 기준] 표로 만들어줘.\n첫 주는 아주 쉽게, 매주 마지막 날은 회고하는 날로.',
+   think:'30일 계획에서 가장 무섭거나 미루고 싶은 단계는 어디인가요? 그걸 더 작게 쪼개면요?'},
+  {id:'D1', lv:7, t:'내 AI 팀 짜기', tool:'여러 AI + 프로젝트', out:'내 AI 팀 조직도',
+   why:'혼자 사업한다는 건 혼자 일한다는 뜻이 아니에요. 리서처·작가·디자이너·검토자를 AI로 꾸리고, 나는 대표가 돼요.',
+   steps:['아래 문장으로 내 사업에 필요한 역할을 정해요','역할마다 프로젝트(3단계)를 하나씩 만들고 지침을 넣어요','조직도를 저장하고, 매일 어떤 팀원에게 무엇을 시킬지 정해요'],
+   p:'나는 혼자 ○○ 사업을 해. AI로 팀을 꾸리고 싶어.\n필요한 역할 5개를 제안해줘 (예: 리서처, 카피라이터, 디자이너, 검토자, 비서).\n역할마다 [맡을 일 | 쓸 AI 도구 | 프로젝트 지침 초안 3줄 | 내가 반드시 직접 확인할 것] 표로.',
+   think:'AI 팀이 아무리 좋아도 "대표인 내가" 꼭 해야 하는 일은 무엇인가요?'},
+  {id:'L18', lv:7, t:'매달 새 기능 하나 내 것으로', tool:'🔍 웹 검색', out:'이번 달 써본 새 기능 메모',
+   why:'AI는 한 달마다 새 기능이 나와요. 매달 하나씩만 써봐도 1년 뒤엔 훨씬 앞서 있어요.',
+   steps:['검색 기능을 켜고 아래 문장으로 물어봐요','3개 중 하나를 골라 실제로 10분 써봐요','"뭘 해봤고 어디에 쓸 수 있을지"를 저장하고, 매달 1일에 반복해요'],
+   p:'이번 달 ChatGPT, Claude, Gemini에 새로 나온 기능 중 직장인·1인 사업자에게 유용한 것 3개를 알려줘.\n- 기능 이름과 한 줄 설명\n- 내가 바로 해볼 수 있는 예시 부탁문\n- 무료로 되는지\n공식 발표 출처 링크를 꼭 달아줘.',
+   think:'이 기능 때문에 사라지거나 바뀔 일은 무엇일까요? 나는 거기서 어떤 기회를 잡을 수 있을까요?'},
+  {id:'D2', lv:7, t:'AI 없이 먼저 생각하기', tool:'종이·메모 먼저, AI는 나중에', out:'내 답 vs AI 답 비교 기록',
+   why:'AI에 다 맡기면 생각하는 힘이 약해져요. 먼저 내 머리로 풀고 AI와 비교하면, AI를 쓸수록 더 똑똑해져요.',
+   steps:['요즘 고민 하나를 골라요 (사업, 업무, 생활 뭐든)','AI 없이 10분 동안 내 답을 먼저 적어요','아래 문장으로 AI 답을 받아 비교하고, 둘 다 저장해요'],
+   p:'아래는 내 고민과, AI 없이 내가 먼저 생각한 답이야.\n- 내 답에서 좋은 점과 빠진 관점을 알려줘\n- 너라면 어떻게 답할지\n- 내가 다음에 비슷한 고민을 할 때 스스로 던질 질문 3개\n\n고민: ○○\n내 답: ○○',
+   think:'내 답과 AI 답 중 무엇이 더 좋았나요? 내가 놓친 관점은 다음에 어떻게 스스로 찾을 수 있을까요?'},
+  {id:'D3', lv:7, t:'사람의 일 vs AI의 일 나누기', tool:'아무 AI', out:'나만의 판단 기준표',
+   why:'AGI 시대에 가장 값진 능력은 "무엇을 맡기고 무엇을 내가 할지" 정하는 판단력이에요.',
+   steps:['지난 한 달 보관함과 생각 노트를 훑어봐요','내가 하는 일을 10개 적고 아래 문장으로 보내요','기준표를 저장하고 코치에게도 보내 이야기 나눠요'],
+   p:'내가 요즘 하는 일 10가지야.\n각각 [AI에게 완전히 맡김 | AI가 초안, 내가 판단 | 내가 직접] 중 어디에 속하는지 나눠주고 이유를 써줘.\n그리고 "앞으로 1년 동안 내가 더 키워야 할 사람만의 능력" 3가지를 알려줘.\n\n1) ○○\n2) ○○ …',
+   think:'AI가 "직접 하세요"라고 한 일이 정말 사람의 일일까요? 1년 뒤에도 그럴까요?'},
+];
+// 매일 바뀌는 생각 질문: 정답 없음, 내 말로 쓰고 코치와 이야기
+const DAILY_Q = [
+  'AI가 내 일을 다 해준다면, 남는 시간에 무엇을 하고 싶나요?',
+  '오늘 AI에게 맡길 수 있었는데 내가 직접 한 일은? 왜 그랬나요?',
+  '요즘 주변 사람들이 나에게 자주 묻는 것은 무엇인가요?',
+  '내가 돈을 내고 산 서비스 중 "나도 만들 수 있겠다" 싶은 게 있나요?',
+  'AI 답을 그대로 믿었다가 틀린 적이 있나요? 어떻게 알아챘나요?',
+  '5년 뒤 내 직업에서 AI가 가장 많이 바꿀 부분은 어디일까요?',
+  '오늘 가장 시간이 아까웠던 일은? AI로 줄일 수 있을까요?',
+  '내가 남보다 확실히 잘 아는 분야 하나를 꼽는다면?',
+  '최근 본 광고 중 "이건 혼자서도 만들 수 있겠다" 싶은 상품은?',
+  '내 사업의 첫 고객이 될 사람의 얼굴을 떠올려 보세요. 그 사람의 하루는 어떤가요?',
+  'AI가 절대 대신할 수 없는 내 장점은 무엇일까요?',
+  '이번 주에 배운 것 하나를 초등학생에게 설명한다면?',
+  '실패해도 괜찮다면, 지금 당장 해보고 싶은 작은 실험은?',
+  '내가 AI에게 가장 자주 시키는 일은? 그게 정말 맡겨도 되는 일인가요?',
+];
+// ── 사업: 직장인이 현실적으로 시작할 수 있는 1인 사업. 숫자는 초기 기준 🔸추정 ──
+const EARN = [
+  {id:'E0', e:'💼', t:'회사 일을 AI로 빨리 하기', diff:'쉬움', first:'바로', money:'평가·연봉', ai:'메일·보고서·요약·엑셀',
+   who:'모두. 가장 확실한 첫 수익화예요', steps:['로드맵 1~3단계를 끝내요','매일 업무 1개에 AI 쓰기','보관함의 "아낀 시간"을 평가 때 성과로 말하기'],
+   note:'돈이 바로 들어오진 않지만 시간과 평가로 돌아와요. 회사 기밀을 AI에 넣지 않는 것만 지켜요.'},
+  {id:'E1', e:'✍️', t:'블로그 + 광고·제휴', diff:'쉬움', first:'2~3개월', money:'월 1~10만🔸', ai:'글 초안·제목·썸네일',
+   who:'글쓰기가 싫지 않고, 꾸준히 할 수 있는 사람', steps:['네이버 블로그 개설 (주제 1개로 좁히기)','주 2~3개, 내 경험이 들어간 글 쓰기','글 50개쯤에 애드포스트 신청, 쿠팡파트너스는 바로 가능'],
+   note:'AI 글을 그대로 올리면 노출이 잘 안 돼요. 초안은 AI, 경험·사진은 내 것. 쿠팡파트너스는 "수수료를 받는다"는 문구를 꼭 넣어야 해요.'},
+  {id:'E2', e:'🧺', t:'크몽 · 숨고 재능 판매', diff:'보통', first:'1~2개월', money:'건당 3~10만🔸', ai:'PPT·문서·번역 작업 속도',
+   who:'문서·PPT·엑셀·번역 등 회사에서 쓰던 기술이 있는 사람', steps:['내가 잘하는 업무 1개를 서비스로 정하기','AI로 서비스 소개글·포트폴리오 만들기','첫 3건은 싸게 받아 후기 쌓기'],
+   note:'회사 업무와 겹치는 일은 겸업 규정을 먼저 확인해요.'},
+  {id:'E3', e:'📘', t:'전자책 (PDF)', diff:'보통', first:'2~3개월', money:'권당 1~3만, 월 몇 권🔸', ai:'목차·초안·표지',
+   who:'남들이 자주 물어보는 노하우가 있는 사람', steps:['로드맵 L12 결과에서 주제 1개 고르기','AI와 목차 → 장별 초안 → 내 경험으로 고쳐 쓰기','크몽·탈잉 등에 등록'],
+   note:'"AI로 쓴 책 그대로"는 팔리지 않아요. 내 실제 경험과 사례가 핵심이에요.'},
+  {id:'E5', e:'🛠️', t:'내가 만든 앱·템플릿 팔기', diff:'보통', first:'2~4개월', money:'개당 5천~3만🔸', ai:'앱 제작·판매 페이지·홍보글',
+   who:'로드맵 6단계(내 앱 만들기)를 해본 사람', steps:['내가 실제로 쓰는 미니앱·노션 템플릿·엑셀 양식 1개 고르기','B3처럼 남에게 써보게 하고 다듬기','C4 판매 페이지 + 크몽·스마트스토어·인스타로 판매'],
+   note:'"나에게 진짜 필요했던 것"이 가장 잘 팔려요. 남의 디자인·상표를 베끼지 않아요.'},
+  {id:'E4', e:'📸', t:'인스타 · 스레드 카드뉴스', diff:'어려움', first:'6개월+', money:'협찬·제휴🔸', ai:'문구·이미지·기획',
+   who:'SNS가 즐겁고 꾸준히 올릴 수 있는 사람', steps:['주제 1개 정하기','AI로 문구 + 캔바로 카드 만들기','주 3회 이상 올리고 반응 좋은 형식 반복'],
+   note:'팔로워가 쌓이기 전엔 수익이 거의 없어요. 다른 사업의 홍보 창구로 같이 쓰면 좋아요.'},
+];
+const CANVAS_Q = [
+  ['who','누가 살까요? (고객)','예) 블로그를 시작하고 싶은 30대 직장맘'],
+  ['pain','그 사람의 어떤 고민을 해결하나요?','예) 퇴근 후 시간이 없어 글을 못 씀'],
+  ['mine','내가 이미 가진 경험·기술은?','예) 인사팀 5년, 보고서 정리를 잘함'],
+  ['price','얼마에 팔까요? (또는 수익 구조)','예) 블로그 글 템플릿 1만 원 / 광고 수익'],
+  ['where','어디에 올릴까요?','예) 크몽, 네이버 블로그, 인스타'],
+  ['first','이번 주 첫 행동 하나','예) 크몽 가입하고 비슷한 서비스 10개 살펴보기'],
+];
+const STAGES = ['아이디어','첫 결과물','올림','첫 문의','첫 수익'];
+const WORK_TYPES = ['글','표·정리','이미지','앱·페이지','계획','템플릿','기타'];
+
+// ── 게임 요소 (말해보카식): XP · 연속 일수 · 칭호 · 주간 리그(둘이) · 배지 · 실제 보상 상점 ──
+const XP = {mission:100, level:200, work:30, think:20, ask:10, stage:150}, DAILY_GOAL = 50, ASK_XP_PER_DAY = 3;
+const RANKS = [[0,'🌱','새싹'],[300,'💬','대화 고수'],[700,'📎','맡기기 달인'],[1200,'🧑‍💼','비서 마스터'],[1800,'🎨','크리에이터'],[2600,'🤖','에이전트 매니저'],[3500,'🛠️','메이커'],[4500,'🏪','1인 대표'],[6000,'🧠','AGI 네이티브']];
+const DEFAULT_REWARDS = [{id:'r1',t:'☕ 커피 한 잔 사주기',cost:300},{id:'r2',t:'💆 어깨 마사지 15분',cost:500},{id:'r3',t:'🍰 디저트 데이트',cost:1000},{id:'r4',t:'🧹 집안일 하루 면제',cost:1500},{id:'r5',t:'🎁 갖고 싶던 것 하나',cost:3000}];
+const PEOPLE = {wife:['🌷','아내'], husband:['🌿','남편']};
+
+// ── 캐릭터 "모찌": 말랑한 토끼 찹쌀떡 (오리지널, SVG로 직접 그림). 코인으로 옷·소품·배경을 사서 꾸밈 ──
+// need: 이 칭호(RANKS 번호) 이상이어야 살 수 있음 → 높은 칭호의 목표가 됨
+const AVA = {
+  color:{t:'몸 색', items:[
+    {id:'milk', t:'우유', c:'#fff7ef', cost:0}, {id:'berry', t:'딸기', c:'#ffd9df', cost:80}, {id:'matcha', t:'말차', c:'#dcefd2', cost:80},
+    {id:'lav', t:'라벤더', c:'#e7defd', cost:80}, {id:'peach', t:'복숭아', c:'#ffe2cf', cost:80}, {id:'sky', t:'하늘', c:'#d7ecff', cost:80},
+    {id:'choco', t:'초코', c:'#e9cdb6', cost:120}, {id:'gold', t:'반짝 금빛', c:'#ffeaa0', cost:600, need:6}]},
+  head:{t:'머리', items:[
+    {id:'', t:'없음', cost:0}, {id:'sprout', t:'새싹', cost:100}, {id:'ribbon', t:'리본', cost:120}, {id:'beret', t:'베레모', cost:180},
+    {id:'flowers', t:'꽃 화관', cost:220}, {id:'phones', t:'헤드폰', cost:250}, {id:'crown', t:'왕관', cost:500, need:7}]},
+  hand:{t:'소품', items:[
+    {id:'', t:'없음', cost:0}, {id:'☕', t:'커피', cost:60}, {id:'📚', t:'책', cost:100}, {id:'💐', t:'꽃다발', cost:120},
+    {id:'💻', t:'노트북', cost:150}, {id:'🪄', t:'요술봉', cost:200}, {id:'🏆', t:'트로피', cost:500, need:5}]},
+  bg:{t:'배경', items:[
+    {id:'', t:'기본', cost:0}, {id:'sakura', t:'벚꽃', cost:150, g:['#ffe9ef','#fff6f8'], e:'🌸'}, {id:'cafe', t:'카페', cost:180, g:['#f3e6d8','#fbf5ee'], e:'☕'},
+    {id:'night', t:'별밤', cost:200, g:['#2f2a55','#5a4f8f'], e:'✨'}, {id:'sea', t:'바다', cost:200, g:['#d3efff','#f0faff'], e:'🫧'},
+    {id:'rainbow', t:'무지개', cost:300, g:['#ffe3ec','#e3f3ff'], e:'🌈', need:4}]},
+};
+const avaItem = (slot, id) => AVA[slot].items.find(x => x.id === (id ?? '')) || AVA[slot].items[0];
+const avaSpent = () => (S.avatar.owned || []).reduce((a, k) => { const [slot, id] = k.split(':'); return a + (avaItem(slot, id)?.cost || 0); }, 0);
+function avaSvg(w = {}, size = 92, uid = 'a'){
+  const body = avaItem('color', w.color || 'milk').c, bg = avaItem('bg', w.bg), head = w.head || '', hand = w.hand || '';
+  const line = '#4a3b4f', inner = '#ffb8c6';
+  const H = {
+    sprout:`<path d="M60 32 v-12" stroke="#5fa86b" stroke-width="3" stroke-linecap="round"/><ellipse cx="52" cy="19" rx="8" ry="5" fill="#8fd18f" transform="rotate(-25 52 19)"/><ellipse cx="68" cy="17" rx="8" ry="5" fill="#8fd18f" transform="rotate(25 68 17)"/>`,
+    ribbon:`<g transform="translate(80 34) rotate(18)"><path d="M0 0 L-13 -8 L-13 8 Z M0 0 L13 -8 L13 8 Z" fill="#ff8fab" stroke="#e86f8f" stroke-width="1.5" stroke-linejoin="round"/><circle r="4" fill="#ff6f96"/></g>`,
+    beret:`<ellipse cx="62" cy="38" rx="30" ry="10" fill="#e5577a" transform="rotate(-8 62 38)"/><circle cx="64" cy="27" r="3.5" fill="#e5577a"/>`,
+    flowers:[30, 44, 60, 76, 90].map((x, i) => `<g transform="translate(${x} ${i === 2 ? 38 : i % 2 ? 41 : 47})">${[0, 72, 144, 216, 288].map(a => `<circle cx="${Math.cos(a * Math.PI / 180) * 4}" cy="${Math.sin(a * Math.PI / 180) * 4}" r="3.4" fill="${['#ffb3c7','#ffd27a','#c8b6ff','#ffb3c7','#9fe0c0'][i]}"/>`).join('')}<circle r="2.4" fill="#fff4b8"/></g>`).join(''),
+    phones:`<path d="M24 66 Q24 30 60 30 Q96 30 96 66" fill="none" stroke="#8b7cf6" stroke-width="5" stroke-linecap="round"/><rect x="16" y="58" width="14" height="22" rx="7" fill="#8b7cf6"/><rect x="90" y="58" width="14" height="22" rx="7" fill="#8b7cf6"/>`,
+    crown:`<path d="M42 40 L46 22 L54 33 L60 18 L66 33 L74 22 L78 40 Z" fill="#ffd257" stroke="#e0a92b" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="33" r="2.6" fill="#ff7aa2"/>`,
+  }[head] || '';
+  const sprinkle = bg.e ? [[14, 20], [104, 26], [12, 100], [106, 98], [96, 60]].map(([x, y], i) => `<text x="${x}" y="${y}" font-size="${i % 2 ? 11 : 13}" text-anchor="middle" opacity=".85">${bg.e}</text>`).join('') : '';
+  return `<svg class="ava" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="모찌">
+    <defs><linearGradient id="g${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg.g?.[0] || 'var(--acc-soft)'}"/><stop offset="1" stop-color="${bg.g?.[1] || 'var(--card)'}"/></linearGradient></defs>
+    <circle cx="60" cy="60" r="60" fill="url(#g${uid})"/>${sprinkle}
+    <ellipse cx="60" cy="104" rx="30" ry="5" fill="#000" opacity=".07"/>
+    <g class="ava-body">
+      <ellipse cx="44" cy="42" rx="9" ry="18" fill="${body}" stroke="${line}" stroke-opacity=".18" stroke-width="2" transform="rotate(-14 44 42)"/>
+      <ellipse cx="76" cy="42" rx="9" ry="18" fill="${body}" stroke="${line}" stroke-opacity=".18" stroke-width="2" transform="rotate(14 76 42)"/>
+      <ellipse cx="44" cy="43" rx="4" ry="11" fill="${inner}" opacity=".7" transform="rotate(-14 44 43)"/>
+      <ellipse cx="76" cy="43" rx="4" ry="11" fill="${inner}" opacity=".7" transform="rotate(14 76 43)"/>
+      <path d="M22 78 Q22 50 60 50 Q98 50 98 78 Q98 102 60 102 Q22 102 22 78 Z" fill="${body}" stroke="${line}" stroke-opacity=".18" stroke-width="2"/>
+      <ellipse cx="48" cy="58" rx="10" ry="4" fill="#fff" opacity=".55"/>
+      <circle cx="47" cy="76" r="4" fill="${line}"/><circle cx="73" cy="76" r="4" fill="${line}"/>
+      <circle cx="48.4" cy="74.6" r="1.4" fill="#fff"/><circle cx="74.4" cy="74.6" r="1.4" fill="#fff"/>
+      <ellipse cx="38" cy="85" rx="6.5" ry="3.8" fill="#ff9fb3" opacity=".6"/><ellipse cx="82" cy="85" rx="6.5" ry="3.8" fill="#ff9fb3" opacity=".6"/>
+      <path d="M55 83 Q57.5 86.5 60 83 Q62.5 86.5 65 83" fill="none" stroke="${line}" stroke-width="2" stroke-linecap="round"/>
+      ${H}
+    </g>
+    ${hand ? `<text x="96" y="104" font-size="24" text-anchor="middle">${hand}</text>` : ''}
+  </svg>`;
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const EMPTY = () => ({chat:[], profile:null, progress:[], works:[], canvas:{}, notes:{}, xp:[], avatar:{}, partner:null, rewards:{items:[], claims:[]}});
+let API = '', PW = store.get('pw') || '', WHO = store.get('who') || '', S = EMPTY(), tab = store.get('tab') || 'home', draft = {}, form = null;
+if (!PEOPLE[WHO]) WHO = '';
+
+// 날짜는 한국 시간 기준 (서버 xp_summary와 같은 계산)
+const ld = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const nowIso = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };
+const today = () => ld(new Date());
+const monday = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ld(d); };
+
+const SKINS = [['lavender','#7d6ef0','라벤더'],['peach','#e0775b','피치'],['sage','#4f9474','세이지'],['beige','#8a7660','베이지']];
+function setSkin(k){ document.documentElement.dataset.skin = k; store.set('skin', k); }
+setSkin(store.get('skin') || 'lavender');
+
+// GitHub Pages로 옮기면 tunnel.json(현재 터널 주소)을 읽어서 서버를 찾는다
+async function findApi(){
+  if (!location.hostname.endsWith('github.io')) return; // PC 서버에서 열면 같은 주소가 곧 API
+  try { const r = await fetch('tunnel.json', {cache:'no-store'}); if (r.ok) API = (await r.json()).url.replace(/\/$/, ''); } catch {}
+}
+async function call(path, body){
+  const r = await fetch(API + path, {method: body ? 'POST' : 'GET', headers:{'Content-Type':'application/json','X-PW':PW,'X-WHO':WHO}, body: body && JSON.stringify(body)});
+  if (r.status === 401) { PW = ''; store.set('pw',''); render(); throw new Error('login'); }
+  if (r.status === 400 && !WHO) { render(); throw new Error('who'); }
+  return r.json();
+}
+const save = key => call('/api/save', {key, value:S[key]}).catch(() => toast('저장이 안 됐어요. 연결을 확인해 주세요'));
+function toast(t){ const d = document.createElement('div'); d.className='toast'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(), 1900); }
+async function copy(t){ try { await navigator.clipboard.writeText(t); toast('복사했어요 · AI 앱에 붙여 넣어요'); } catch { toast('길게 눌러서 복사해 주세요'); } }
+function confetti(x = innerWidth / 2, y = innerHeight / 2, set = ['🌸','✨','🌷','💜','⭐','🌼']){
+  set.forEach((e, i) => {
+    const d = document.createElement('div'); d.className = 'confetti'; d.textContent = e;
+    const a = i / set.length * Math.PI * 2; d.style.left = x + 'px'; d.style.top = y + 'px';
+    d.style.setProperty('--dx', Math.cos(a) * 90 + 'px'); d.style.setProperty('--dy', Math.sin(a) * 90 - 40 + 'px');
+    document.body.append(d); setTimeout(() => d.remove(), 1200);
+  });
+}
+async function load(){ try { S = {...S, ...await call('/api/state')}; S.avatar = {name:'모찌', owned:[], wear:{}, ...S.avatar}; } catch(e){ if (!['login','who'].includes(e.message)) toast('서버에 연결이 안 돼요'); } render(); }
+
+// ── XP 계산 ──
+const sumXp = (f = () => true) => S.xp.filter(f).reduce((a, x) => a + x.pts, 0);
+const totalXp = () => sumXp();
+const todayXp = () => sumXp(x => x.at.startsWith(today()));
+const weekXp = () => { const m = monday(); return sumXp(x => x.at.slice(0, 10) >= m); };
+const coins = () => totalXp() - (S.rewards.claims || []).filter(c => c.who === WHO).reduce((a, c) => a + c.cost, 0) - avaSpent();
+const xpDays = () => new Set(S.xp.map(x => x.at.slice(0, 10)));
+function streak(){
+  const days = xpDays(), d = new Date(); let n = 0;
+  if (!days.has(ld(d))) d.setDate(d.getDate() - 1);
+  while (days.has(ld(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function bestStreak(){
+  const days = [...xpDays()].sort(); let best = 0, run = 0, prev = null;
+  days.forEach(s => { const d = new Date(s + 'T12:00'); run = prev && (d - prev) / 864e5 === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; });
+  return best;
+}
+const rankOf = t => { let i = 0; RANKS.forEach((r, j) => { if (t >= r[0]) i = j; }); return i; };
+async function gain(k, pts, why, ev){
+  if (S.xp.some(x => x.k === k)) return;
+  const before = rankOf(totalXp()), wasGoal = todayXp() >= DAILY_GOAL;
+  S.xp.push({k, pts, why, at:nowIso()});
+  floatXp(pts, ev);
+  const after = rankOf(totalXp());
+  if (after > before) setTimeout(() => levelUp(RANKS[after]), 500);
+  else if (!wasGoal && todayXp() >= DAILY_GOAL) setTimeout(() => toast('🎯 오늘 목표 달성! 연속 ' + streak() + '일째 🔥'), 700);
+  await save('xp');
+}
+function lose(...keys){ const n = S.xp.length; S.xp = S.xp.filter(x => !keys.includes(x.k)); if (S.xp.length !== n) save('xp'); }
+function floatXp(pts, ev){
+  const d = document.createElement('div'); d.className = 'xpfloat'; d.textContent = `+${pts} XP`;
+  d.style.left = (ev?.clientX ?? innerWidth / 2) + 'px'; d.style.top = (ev?.clientY ?? innerHeight / 2) + 'px';
+  document.body.append(d); setTimeout(() => d.remove(), 1300);
+}
+function levelUp([, e, t]){
+  const d = document.createElement('div'); d.className = 'levelup';
+  d.innerHTML = `<div class="card"><div class="pot" style="margin:0 auto">${e}</div><p class="eyebrow" style="margin-top:16px">LEVEL UP</p><h1>${t}</h1><p class="sub">새 칭호를 얻었어요! 계속 가볼까요?</p><button class="full">좋아요 ✨</button></div>`;
+  d.querySelector('button').onclick = () => d.remove();
+  document.body.append(d); confetti(innerWidth / 2, innerHeight / 2.4, ['🎉','⭐','✨','🏅','💜','🌟','🎊','✨']);
+}
+
+// 배지: 기록에서 바로 계산 (따로 저장 안 함)
+const BADGES = [
+  ['🌱','첫 미션', () => S.progress.length >= 1],
+  ['🗂️','첫 결과물', () => S.works.length >= 1],
+  ['💬','첫 질문', () => S.chat.some(m => m.from === WHO)],
+  ['🔥','3일 연속', () => bestStreak() >= 3],
+  ['☄️','7일 연속', () => bestStreak() >= 7],
+  ['🧠','생각 노트 10개', () => Object.keys(S.notes).length >= 10],
+  ['🤖','에이전트 데뷔', () => isDone('L16')],
+  ['🛠️','첫 앱', () => isDone('B1')],
+  ['🌐','세상에 공개', () => isDone('B4')],
+  ['🏪','판매 페이지', () => isDone('C4')],
+  ['💰','첫 수익', () => Object.values(S.canvas).some(c => (c.stage || 0) >= 4)],
+  ['🏆','로드맵 완주', () => LEARN.every(m => isDone(m.id))],
+];
+
+function render(){
+  const app = $('#app');
+  $('#nav').hidden = !PW || !WHO || !S.profile;
+  if (!PW) return renderLogin(app);
+  if (!WHO) return renderWho(app);
+  if (!S.profile) return renderOnboard(app);
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  ({home:renderHome, learn:renderLearn, works:renderWorks, earn:renderEarn, coach:renderCoach, shop:renderShop, closet:renderCloset}[tab] || renderHome)(app);
+}
+
+function renderLogin(app){
+  app.innerHTML = `<div style="text-align:center;padding-top:40px"><div class="pot" style="margin:0 auto">🌱</div>
+  <h1 style="margin-top:22px">AI 첫걸음 코치</h1><p class="sub">AI에게 묻는 사람에서<br>AI와 혼자 사업하는 사람까지</p></div>
+  <div class="card stack"><div><h2>비밀번호</h2><input id="pw" type="password" autocomplete="current-password" placeholder="받은 비밀번호를 넣어 주세요"></div>
+  <p class="err" id="perr" style="margin:0"></p><button class="full" id="go">시작하기</button></div>`;
+  const go = async () => {
+    const pw = $('#pw').value.trim();
+    try {
+      const r = await fetch(API + '/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pw})});
+      if (!r.ok) return $('#perr').textContent = '비밀번호가 달라요';
+      PW = pw; store.set('pw', pw); WHO ? load() : render();
+    } catch { $('#perr').textContent = '서버에 연결이 안 돼요. 잠시 후 다시 해주세요'; }
+  };
+  $('#go').onclick = go; $('#pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+function renderWho(app){
+  app.innerHTML = `<div style="text-align:center;padding-top:40px"><p class="eyebrow">WHO ARE YOU</p><h1>누가 왔나요?</h1><p class="sub">둘이 같이 달려요. 기록은 따로, 순위는 함께!</p></div>
+  <div class="two" style="margin-top:20px">${Object.entries(PEOPLE).map(([k, [e, t]], i) => `<button class="card pick ${i ? 't-sage' : 't-peach'}" data-who="${k}"><span class="big-emoji" style="font-size:44px">${e}</span><h2 style="margin-top:8px">${t}</h2></button>`).join('')}</div>`;
+  app.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { WHO = b.dataset.who; store.set('who', WHO); S = EMPTY(); tab = 'home'; load(); });
+}
+
+// ── 처음 질문 6개: 코치(Claude)가 맞춤으로 답하려고 받는 정보 ──
+const Q = [
+  {k:'name', e:'🙋', t:'뭐라고 불러드릴까요?', ph:'예) 하늘', type:'text'},
+  {k:'job', e:'💼', t:'지금 어떤 일을 하세요?', ph:'예) 중견기업 인사팀 5년 차', type:'text'},
+  {k:'skill', e:'🎀', t:'잘하는 것, 좋아하는 것은요?', ph:'예) 엑셀, 정리, 요리, 육아 정보, 여행 계획', type:'text'},
+  {k:'time', e:'⏰', t:'일주일에 쓸 수 있는 시간은요?', opts:['2시간 이하','3~5시간','6~10시간','10시간 이상']},
+  {k:'goal', e:'🌟', t:'가장 원하는 건 뭐예요? (여러 개 가능)', multi:true, opts:['부수입 만들기','혼자 사업하기','내 앱 만들기','회사 일 빨리 끝내기','새 커리어 준비','그냥 AI 배우기']},
+  {k:'level', e:'🤖', t:'AI를 어떻게 써봤어요?', opts:['거의 처음','챗봇처럼 가끔 질문','업무에 자주 써요']},
+];
+function renderOnboard(app){
+  const n = Q.filter(q => draft[q.k] && draft[q.k].length).length;
+  app.innerHTML = `<p class="eyebrow">WELCOME</p><h1>반가워요 👋</h1><p class="sub">6가지만 알려주시면 코치가 맞춤으로 도와드려요.</p>
+  <div class="bar" style="background:var(--line)"><i style="width:${n / Q.length * 100}%"></i></div><div class="stack">` +
+    Q.map((q, i) => `<div class="card ${['t-butter','t-lav','t-peach','t-sage','t-butter','t-lav'][i]}"><h2><span class="big-emoji">${q.e}</span> ${q.t}</h2>${q.type === 'text'
+      ? `<input data-k="${q.k}" placeholder="${q.ph}" value="${esc(draft[q.k] || '')}" style="margin-top:8px">`
+      : `<div class="chips">${q.opts.map(o => `<button class="chip ${[].concat(draft[q.k] || []).includes(o) ? 'on' : ''}" data-q="${q.k}" data-o="${o}">${o}</button>`).join('')}</div>`}</div>`).join('') +
+    `<p class="err" id="oerr" style="margin:0"></p><button class="full" id="save">코치 만나러 가기 →</button></div>`;
+  app.querySelectorAll('input[data-k]').forEach(i => i.oninput = () => draft[i.dataset.k] = i.value);
+  app.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    const q = Q.find(x => x.k === c.dataset.q), o = c.dataset.o, y = scrollY;
+    draft[q.k] = q.multi ? ([].concat(draft[q.k] || []).includes(o) ? draft[q.k].filter(x => x !== o) : [...(draft[q.k] || []), o]) : o;
+    renderOnboard(app); scrollTo(0, y);
+  });
+  $('#save').onclick = async () => {
+    if (Q.some(q => !draft[q.k] || !draft[q.k].length)) return $('#oerr').textContent = '6가지 모두 알려주세요 🙂';
+    const p = {...draft}; draft = {};
+    await call('/api/profile', p); S.profile = p; tab = 'home'; render(); confetti();
+  };
+}
+
+const isDone = id => S.progress.includes(id);
+const savedMin = () => S.works.reduce((a, w) => a + Math.max(0, (+w.manual || 0) - (+w.used || 0)), 0);
+const activeCanvas = () => Object.values(S.canvas).sort((a, b) => (b.at || '').localeCompare(a.at || ''))[0];
+const lvDone = li => LEARN.filter(m => m.lv === li && isDone(m.id)).length;
+const unlocked = li => li === 0 || lvDone(li - 1) >= 2; // 앞 단계 미션 2개 끝내면 다음 단계가 열림
+const partnerOf = () => PEOPLE[WHO === 'wife' ? 'husband' : 'wife'];
+
+function renderHome(app){
+  const n = LEARN.filter(m => isDone(m.id)).length, next = LEARN.find(m => !isDone(m.id) && unlocked(m.lv));
+  const last = [...S.chat].reverse().find(m => m.from === 'claude');
+  const h = new Date().getHours(), hi = h < 11 ? '좋은 아침이에요' : h < 17 ? '오늘도 수고 많아요' : '편안한 저녁이에요';
+  const tx = totalXp(), ri = rankOf(tx), [, re, rt] = RANKS[ri], nx = RANKS[ri + 1], tdx = todayXp();
+  const P = S.partner || {}, [pe, pt] = partnerOf(), me = weekXp(), you = P.week || 0, top = Math.max(me, you, 1);
+  const dq = DAILY_Q[Math.floor(new Date(today()) / 864e5) % DAILY_Q.length], dqDone = S.xp.some(x => x.k === 'q:' + today());
+  app.innerHTML = `<p class="eyebrow">${new Date().toLocaleDateString('ko-KR', {month:'long', day:'numeric', weekday:'long'})}</p><h1>${esc(S.profile.name || '')}님, ${hi}</h1>
+  <div class="bento">
+    <div class="wide stats"><div class="stat"><b>🔥 ${streak()}</b><span>연속 일수</span></div><div class="stat"><b>⭐ ${tx.toLocaleString()}</b><span>총 XP</span></div><div class="stat"><b>🪙 ${coins().toLocaleString()}</b><span>보상 코인</span></div></div>
+    <div class="card wide t-lav hero" id="goCloset" style="cursor:pointer"><div class="ava-wrap">${avaSvg(S.avatar.wear, 104, 'h')}</div><div style="flex:1;min-width:0"><p class="sub" style="margin:0">${esc(S.avatar.name)} · 꾸미기 →</p><h2>${re} ${rt}</h2>
+      <div class="bar"><i style="width:${nx ? (tx - RANKS[ri][0]) / (nx[0] - RANKS[ri][0]) * 100 : 100}%"></i></div>
+      <p class="sub" style="margin:0">${nx ? `다음 칭호 ${nx[1]} ${nx[2]}까지 ${nx[0] - tx} XP` : '최고 칭호 달성!'}</p></div></div>
+    <div class="card wide goal"><div class="ring" style="--p:${Math.min(1, tdx / DAILY_GOAL)}"><b>${Math.min(tdx, 999)}</b></div><div><h2>${tdx >= DAILY_GOAL ? '오늘 목표 달성! 🎯' : `오늘 목표 ${DAILY_GOAL} XP`}</h2><p class="sub" style="margin:0">${tdx >= DAILY_GOAL ? '내일도 와서 연속 기록을 이어가요 🔥' : '미션 1개면 바로 달성. 바쁜 날은 생각 질문 + 코치 질문으로도 돼요.'}</p></div></div>
+    <div class="card wide"><p class="eyebrow">🏆 이번 주 리그 · 월요일마다 새로 시작</p>
+      ${[[0, esc(S.profile.name || PEOPLE[WHO][1]), me, true], [0, esc(P.name || pt), you, false]].sort((a, b) => b[2] - a[2]).map(([e, nm, v, mine], i) =>
+        `<div class="lg ${mine ? 'me' : ''}"><span class="rk">${v > 0 && i === 0 && me !== you ? '👑' : i + 1}</span>${avaSvg(mine ? S.avatar.wear : P.wear, 34, mine ? 'm' : 'p')}<b>${nm}</b><div class="bar"><i style="width:${v / top * 100}%"></i></div><span class="pts">${v}</span></div>`).join('')}
+      <p class="sub" style="margin:10px 0 0">${!P.started ? `${pt}은(는) 아직 시작 전이에요. 같이 하자고 말해 보세요!` : me > you ? `앞서고 있어요! 일요일 밤까지 지키면 소원 하나 🎀` : me < you ? `${you - me} XP 차이! 미션 하나면 역전이에요 💪` : '동점이에요! 먼저 미션 하나 끝내는 사람이 앞서요'}${P.started ? ` · ${pt} 🔥${P.streak || 0}일` : ''}</p></div>
+    <div class="card wide">${next ? `<p class="eyebrow">NEXT MISSION · ${LEVELS[next.lv].e} ${LEVELS[next.lv].t.split(' · ')[1]}</p><h2>${esc(next.t)}</h2><p class="sub">${esc(next.why)}</p><span class="tool">결과물: ${esc(next.out)}</span> <span class="tool xp">+${XP.mission} XP</span><button class="full" id="goNext" style="margin-top:10px">오늘 미션 하러 가기</button>`
+      : `<p class="eyebrow">COMPLETE</p><h2>로드맵 완주! 🏆</h2><p class="sub">이제 진짜 사업이에요. 사업 노트를 채우고 첫 수익까지 가봐요.</p><button class="full" id="goEarn" style="margin-top:8px">사업 탭으로</button>`}</div>
+    <div class="card wide t-butter"><p class="eyebrow">🧠 오늘의 생각 질문 · +${XP.think} XP</p><h2>${esc(dq)}</h2>${dqDone ? '<p class="sub" style="margin:4px 0 0">오늘 생각 완료 ✓ 코치가 읽고 답해 드릴게요.</p>'
+      : `<p class="sub" style="margin:2px 0 8px">정답은 없어요. AI 말고 내 머리로 2~3줄.</p><textarea id="dq" style="min-height:70px" placeholder="떠오르는 대로 적어 보세요">${esc(draft.dq || '')}</textarea><button id="dqSend" style="margin-top:8px">코치에게 보내기</button>`}</div>
+    <div class="card t-peach" id="goShop" style="cursor:pointer"><span class="big-emoji">🎁</span><h2 style="margin-top:8px">보상 상점</h2><p class="sub" style="margin:0">🪙 ${coins().toLocaleString()} 코인으로 진짜 선물 받기 →</p></div>
+    <div class="card t-sage" id="goEarn2" style="cursor:pointer"><span class="big-emoji">🏪</span><h2 style="margin-top:8px">${activeCanvas() ? esc(EARN.find(e => e.id === activeCanvas().id)?.t || '내 사업') : '내 사업 시작'}</h2><p class="sub" style="margin:0">${activeCanvas() ? `지금: ${STAGES[activeCanvas().stage || 0]}` : '혼자서도 할 수 있는 6가지 →'}</p></div>
+    <div class="card wide"><p class="eyebrow">🏅 배지 · ${BADGES.filter(b => b[2]()).length} / ${BADGES.length}</p><div class="badges">${BADGES.map(([e, t, f]) => `<div class="bd ${f() ? 'on' : ''}"><i>${e}</i>${t}</div>`).join('')}</div></div>
+    <div class="card wide"><p class="eyebrow">💬 코치의 한마디</p>${last ? `<p style="white-space:pre-wrap">${esc(last.text.length > 140 ? last.text.slice(0, 140) + '…' : last.text)}</p>`
+      : `<p>궁금한 게 생기면 언제든 물어보세요. 제가 읽고 답해드릴게요.</p>`}<button class="ghost" id="goCoach" style="margin-top:6px">코치와 대화하기</button></div>
+    <div class="card wide"><p class="sub" style="margin:0">테마 고르기 · 로드맵 ${n} / ${LEARN.length}</p><div class="row" style="justify-content:space-between"><div class="skins">${SKINS.map(([k, c, t]) => `<button class="skin ${document.documentElement.dataset.skin === k ? 'on' : ''}" data-skin="${k}" title="${t}" aria-label="${t}" style="background:${c}"></button>`).join('')}</div>
+      <button class="ghost" id="switch" style="margin-top:8px">${partnerOf()[0]} ${partnerOf()[1]}로 바꾸기</button></div></div>
+  </div>`;
+  $('#goNext') && ($('#goNext').onclick = () => { draft.open = next.id; go('learn'); });
+  $('#goEarn') && ($('#goEarn').onclick = () => go('earn'));
+  $('#goEarn2').onclick = () => go('earn');
+  $('#goShop').onclick = () => go('shop');
+  $('#goCloset').onclick = () => go('closet');
+  $('#goCoach').onclick = () => go('coach');
+  $('#switch').onclick = () => { WHO = ''; store.set('who', ''); S = EMPTY(); render(); };
+  $('#dq') && ($('#dq').oninput = e => draft.dq = e.target.value);
+  $('#dqSend') && ($('#dqSend').onclick = async ev => {
+    const t = $('#dq').value.trim(); if (t.length < 5) return toast('조금만 더 적어 주세요 🙂');
+    $('#dqSend').disabled = true; await ask(`🧠 오늘의 생각 질문: ${dq}\n\n${t}`, '오늘의 생각', true);
+    draft.dq = ''; await gain('q:' + today(), XP.think, '오늘의 생각', ev); renderHome(app);
+  });
+  app.querySelectorAll('[data-skin]').forEach(b => b.onclick = () => { setSkin(b.dataset.skin); renderHome(app); });
+}
+
+// ── 보상 상점: 둘이 같이 쓰는 목록. 코인으로 교환하면 상대에게 요청이 가고, 상대가 "줬어요"를 누름 ──
+function renderShop(app){
+  const R = S.rewards, items = R.items.length ? R.items : DEFAULT_REWARDS, c = coins(), [pe, pt] = partnerOf();
+  const toMe = R.claims.filter(x => x.who !== WHO && !x.given), mine = R.claims.filter(x => x.who === WHO).slice(-8).reverse();
+  app.innerHTML = `<button class="ghost" id="back">← 오늘</button><p class="eyebrow" style="margin-top:14px">REWARD SHOP</p><h1>보상 상점 🎁</h1>
+  <p class="sub">XP를 얻으면 같은 만큼 코인이 쌓여요. 코인으로 교환하면 ${pe} ${pt}에게 요청이 가요. 상품은 둘이 같이 정해요.</p>
+  <div class="card t-butter coinbox" style="margin-top:12px"><span class="big-emoji">🪙</span><div><b>${c.toLocaleString()}</b><span class="sub">내 코인</span></div></div><div class="stack">` +
+  (toMe.length ? `<div class="card t-peach"><h2>${pe} ${pt}의 요청이 왔어요!</h2>${toMe.map(x => `<div class="row" style="justify-content:space-between;margin-top:8px"><span>${esc(x.t)}</span><button data-give="${x.id}">줬어요 ✓</button></div>`).join('')}</div>` : '') +
+  items.map(it => `<div class="card shop"><div style="flex:1;min-width:0"><h2>${esc(it.t)}</h2><p class="sub" style="margin:0">🪙 ${it.cost.toLocaleString()}${c < it.cost ? ` · ${(it.cost - c).toLocaleString()} 남음` : ''}</p>
+    <div class="bar" style="background:var(--line)"><i style="width:${Math.min(1, c / it.cost) * 100}%"></i></div></div>
+    <div class="stack" style="margin:0;gap:6px"><button data-buy="${it.id}" ${c < it.cost ? 'disabled' : ''}>교환</button><button class="ghost mini" data-rm="${it.id}">빼기</button></div></div>`).join('') +
+  `<div class="card"><h2>상품 추가하기</h2><p class="sub">서로 받고 싶은 걸 넣어요. 예) 치킨 쏘기, 늦잠 허락, 영화 고르기 권</p>
+    <div class="two"><input id="rt" placeholder="🍗 치킨 쏘기"><input id="rc" type="number" inputmode="numeric" placeholder="코인 (예: 800)"></div><button id="radd" style="margin-top:10px">추가</button></div>` +
+  (mine.length ? `<div class="card"><h2>내가 받은 보상</h2>${mine.map(x => `<p class="sub" style="margin:6px 0 0">${x.at.slice(5, 10).replace('-', '/')} · ${esc(x.t)} · ${x.given ? '받았어요 ✓' : '기다리는 중…'}</p>`).join('')}</div>` : '') + `</div>`;
+  // 둘이 동시에 고칠 수 있으니 바꾸기 직전에 최신 목록을 다시 읽음
+  const edit = async f => { await load(); const r = S.rewards; if (!r.items.length) r.items = DEFAULT_REWARDS.map(x => ({...x})); f(r); await save('rewards'); renderShop(app); };
+  $('#back').onclick = () => go('home');
+  app.querySelectorAll('[data-buy]').forEach(b => b.onclick = async ev => {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 교환?'; return; }
+    const it = items.find(x => x.id === b.dataset.buy); if (coins() < it.cost) return;
+    await edit(r => r.claims.push({id:Date.now().toString(36), t:it.t, cost:it.cost, who:WHO, at:nowIso(), given:false}));
+    confetti(ev.clientX, ev.clientY, ['🎁','🎀','✨','💝','🎉','✨']); toast(`${pt}에게 요청했어요 🎁`);
+  });
+  app.querySelectorAll('[data-give]').forEach(b => b.onclick = () => edit(r => { const x = r.claims.find(y => y.id === b.dataset.give); if (x) x.given = true; }));
+  app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말?'; return; }
+    edit(r => r.items = r.items.filter(x => x.id !== b.dataset.rm));
+  });
+  $('#radd').onclick = () => {
+    const t = $('#rt').value.trim(), cost = Math.round(+$('#rc').value);
+    if (!t || !(cost > 0)) return toast('이름과 코인을 적어 주세요');
+    edit(r => r.items.push({id:'u' + Date.now().toString(36), t:t.slice(0, 40), cost, by:WHO}));
+  };
+}
+
+// ── 꾸미기: 코인으로 아이템 구매(한 번 사면 계속 내 것) → 입히기 ──
+function renderCloset(app){
+  const A = S.avatar, c = coins(), slot = draft.slot || 'color', ri = rankOf(totalXp());
+  app.innerHTML = `<button class="ghost" id="back">← 오늘</button><p class="eyebrow" style="margin-top:14px">MY CHARACTER</p>
+  <div class="closet-top"><div class="ava-wrap big">${avaSvg(A.wear, 168, 'c')}</div>
+    <div class="row" style="justify-content:center;margin-top:10px"><input id="aname" value="${esc(A.name)}" maxlength="10" style="width:150px;text-align:center;font-weight:700" aria-label="캐릭터 이름"><span class="tag" style="margin:0">🪙 ${c.toLocaleString()}</span></div></div>
+  <div class="chips" style="justify-content:center">${Object.entries(AVA).map(([k, v]) => `<button class="chip ${slot === k ? 'on' : ''}" data-slot="${k}">${v.t}</button>`).join('')}</div>
+  <div class="closet">${AVA[slot].items.map((it, idx) => {
+    const key = `${slot}:${it.id}`, own = !it.cost || A.owned.includes(key), on = (A.wear[slot] || (slot === 'color' ? 'milk' : '')) === it.id, lock = it.need && ri < it.need;
+    return `<button class="item ${on ? 'on' : ''} ${lock ? 'lock' : ''}" data-it="${esc(it.id)}">${avaSvg({...A.wear, [slot]:it.id}, 64, 'i' + slot + idx)}<b>${it.t}</b><small>${on ? '착용 중' : own ? '입기' : lock ? `🔒 ${RANKS[it.need][1]} ${RANKS[it.need][2]}` : `🪙 ${it.cost}`}</small></button>`; }).join('')}</div>
+  <p class="sub" style="text-align:center">미션·결과물·생각 질문으로 XP를 모으면 코인이 쌓여요. 🔒는 칭호를 올리면 열려요.</p>`;
+  $('#back').onclick = () => go('home');
+  $('#aname').onchange = e => { A.name = e.target.value.trim().slice(0, 10) || '모찌'; save('avatar'); };
+  app.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { draft.slot = b.dataset.slot; renderCloset(app); });
+  app.querySelectorAll('[data-it]').forEach(b => b.onclick = async ev => {
+    const it = avaItem(slot, b.dataset.it), key = `${slot}:${it.id}`, own = !it.cost || A.owned.includes(key);
+    if (it.need && ri < it.need) return toast(`${RANKS[it.need][1]} ${RANKS[it.need][2]} 칭호가 되면 열려요`);
+    if (!own) {
+      if (coins() < it.cost) return toast(`코인이 ${it.cost - coins()} 부족해요. 미션 하나 하고 올까요?`);
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.querySelector('small').textContent = `🪙 ${it.cost} 살까요?`; return; }
+      A.owned.push(key); confetti(ev.clientX, ev.clientY, ['✨','💖','⭐','🎀','✨','💫']); toast(`${it.t} 획득! 💖`);
+    }
+    A.wear[slot] = it.id; renderCloset(app); await save('avatar');
+  });
+}
+
+function missionHtml(m){
+  const i = LEARN.indexOf(m), has = S.works.some(w => w.mission === m.id), done = isDone(m.id);
+  return `<details class="card mission ${done ? 'done' : ''}" ${draft.open === m.id ? 'open' : ''}>
+  <summary><span class="num">${done ? '✿' : i + 1}</span><div><h2>${esc(m.t)}</h2><p class="sub" style="margin:0">${esc(m.why)}</p></div></summary>
+  <span class="tool">🧰 ${esc(m.tool)}</span> <span class="tool" style="background:var(--sage)">🎁 결과물: ${esc(m.out)}</span> <span class="tool xp">+${XP.mission} XP</span>
+  <ol>${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+  <div class="prompt">${esc(m.p)}</div>
+  <div class="row"><button class="ghost" data-copy="${m.id}">📋 부탁 복사</button>
+  <a class="btn ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+  <a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
+  <div class="think"><label class="f">🧠 생각 노트 — ${esc(m.think)}</label><textarea data-note="${m.id}" style="min-height:70px" placeholder="AI 말고 내 말로 한두 줄">${esc(S.notes[m.id] || '')}</textarea></div>
+  <div class="row" style="margin-top:12px"><button data-work="${m.id}">${has ? '🗂️ 결과물 하나 더' : '🗂️ 결과물 저장'}</button>
+  <button class="ghost" data-ask="${m.id}">💬 막혔어요</button>
+  <button class="${done ? 'ghost' : ''}" data-done="${m.id}">${done ? '완료 취소' : '완료 ✿'}</button></div></details>`;
+}
+function renderLearn(app){
+  const n = LEARN.filter(m => isDone(m.id)).length;
+  app.innerHTML = `<p class="eyebrow">ROADMAP · ${n} / ${LEARN.length}</p><h1>챗봇에서 1인 기업까지</h1>
+  <p class="sub">AI에게 묻던 사람이 일을 맡기고, 앱을 만들고, 혼자 사업하는 사람이 되는 8단계예요. 앞 단계 미션 2개를 끝내면 다음 단계가 열려요.</p>
+  <div class="card t-butter" style="margin-top:14px"><h2>🧠 생각 샌드위치</h2><p style="margin:4px 0 0">① 먼저 내 생각 한 줄 → ② AI에게 맡기기 → ③ 내가 판단하고 고치기</p>
+  <p class="sub" style="margin:6px 0 0">미션은 <b>생각 노트</b>를 써야 완료돼요. AI를 쓸수록 내가 더 똑똑해지는 방법이에요. 회사 기밀·개인정보는 AI에 넣지 않아요.</p></div>` +
+    LEVELS.map((L, li) => { const ms = LEARN.filter(m => m.lv === li), open = unlocked(li);
+      return `<div class="lv ${open ? '' : 'lock'}"><div class="badge">${open ? L.e : '🔒'}</div><div style="flex:1"><h2>${L.t}</h2><p class="sub" style="margin:0">${L.d}</p></div><span class="tag">${lvDone(li)}/${ms.length}</span></div>` +
+      (open ? `<div class="stack" style="margin-top:12px">${ms.map(missionHtml).join('')}</div>` : `<p class="sub locked">${LEVELS[li - 1].t.split(' · ')[1]} 미션 2개를 끝내면 열려요 · 단계를 모두 끝내면 보너스 +${XP.level} XP</p>`); }).join('');
+  app.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(LEARN.find(m => m.id === b.dataset.copy).p));
+  app.querySelectorAll('[data-note]').forEach(t => t.oninput = () => { draft.notes = {...draft.notes, [t.dataset.note]: t.value}; });
+  app.querySelectorAll('[data-done]').forEach(b => b.onclick = async ev => {
+    const id = b.dataset.done, m = LEARN.find(x => x.id === id); draft.open = id;
+    if (isDone(id)) { S.progress = S.progress.filter(x => x !== id); lose('m:' + id, 'lv:' + m.lv); render(); return save('progress'); }
+    const note = app.querySelector(`[data-note="${id}"]`).value.trim();
+    if (note.length < 10) { toast('생각 노트를 한 줄(10자 이상) 쓰면 완료돼요 🧠'); return app.querySelector(`[data-note="${id}"]`).focus(); }
+    S.notes[id] = note; S.progress = [...S.progress, id];
+    const lvClear = lvDone(m.lv) === LEARN.filter(x => x.lv === m.lv).length;
+    render(); confetti(ev.clientX, ev.clientY);
+    await Promise.all([save('notes'), save('progress')]);
+    await gain('m:' + id, XP.mission, m.t, ev);
+    if (lvClear) { toast(`${LEVELS[m.lv].e} 단계 클리어! 보너스 +${XP.level} XP`); await gain('lv:' + m.lv, XP.level, LEVELS[m.lv].t); }
+    render();
+  });
+  app.querySelectorAll('[data-work]').forEach(b => b.onclick = () => { const m = LEARN.find(x => x.id === b.dataset.work); form = {mission:m.id, title:m.out, type:'글'}; go('works'); });
+  app.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { const m = LEARN.find(x => x.id === b.dataset.ask); draft.ask = {mission:`${m.id} ${m.t}`, text:''}; go('coach'); });
+  // 다시 그려도 쓰던 생각 노트는 유지
+  Object.entries(draft.notes || {}).forEach(([k, v]) => { const t = app.querySelector(`[data-note="${k}"]`); if (t && !isDone(k)) t.value = v; });
+}
+
+// ── 보관함: AI로 만든 결과물 = 나중에 포트폴리오 ──
+function renderWorks(app){
+  if (form) return renderWorkForm(app);
+  const hours = savedMin() / 60;
+  app.innerHTML = `<p class="eyebrow">MY WORKS · ${S.works.length}</p><h1>결과물 보관함</h1>
+  <p class="sub">AI로 만든 것들을 모아둬요. 쌓이면 그대로 내 사업의 포트폴리오가 돼요. 저장할 때마다 +${XP.work} XP.</p>
+  <div class="stats" style="margin-top:14px"><div class="stat"><b>${S.works.length}</b><span>결과물</span></div><div class="stat"><b>${hours.toFixed(1)}</b><span>아낀 시간(h)</span></div>
+  <div class="stat"><b>${S.works.filter(w => w.review).length}</b><span>코치 피드백</span></div></div>
+  <button class="full" id="add" style="margin-top:14px">＋ 새 결과물 저장</button><div class="stack">` +
+  (S.works.length ? [...S.works].reverse().map(w => `<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>${esc(w.title)}</h2><span class="tag">${esc(w.type)}</span></div>
+    <p class="sub" style="margin:0">${w.at.slice(5, 10).replace('-', '/')}${w.mission ? ` · 미션 ${esc(w.mission)}` : ''}${w.used ? ` · AI ${w.used}분 / 혼자 했으면 ${w.manual || '?'}분` : ''}</p>
+    <div class="work-body">${esc(w.body)}</div>
+    <div class="row"><button class="ghost" data-review="${w.id}">${w.review ? '💬 다시 피드백 받기' : '💬 코치 피드백 받기'}</button><button class="ghost" data-del="${w.id}">삭제</button></div></div>`).join('')
+  : `<div class="card empty t-lav"><div class="big-emoji">🗂️</div><h2>아직 결과물이 없어요</h2><p class="sub">로드맵 미션을 하고 "결과물 저장"을 눌러 첫 결과물을 남겨 보세요.</p></div>`) + `</div>`;
+  $('#add').onclick = () => { form = {type:'글'}; renderWorks(app); };
+  app.querySelectorAll('[data-review]').forEach(b => b.onclick = async () => {
+    const w = S.works.find(x => x.id === b.dataset.review); w.review = true; await save('works');
+    await ask(`결과물 피드백 부탁해요: "${w.title}" (${w.type})\n\n${w.body.slice(0, 3000)}`, `보관함 ${w.title}`); go('coach');
+  });
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 삭제? (XP도 빠져요)'; return; }
+    S.works = S.works.filter(x => x.id !== b.dataset.del); lose('w:' + b.dataset.del); renderWorks(app); await save('works');
+  });
+}
+function renderWorkForm(app){
+  const m = LEARN.find(x => x.id === form.mission);
+  app.innerHTML = `<p class="eyebrow">NEW WORK · +${XP.work} XP</p><h1>결과물 저장</h1>${m ? `<p class="sub">미션 ${LEARN.indexOf(m) + 1} · ${esc(m.t)}</p>` : ''}
+  <div class="card" style="margin-top:14px">
+    <label class="f">제목</label><input id="wt" value="${esc(form.title || '')}" placeholder="예) 거래처 사과 메일">
+    <label class="f">종류</label><div class="chips">${WORK_TYPES.map(t => `<button class="chip ${form.type === t ? 'on' : ''}" data-t="${t}">${t}</button>`).join('')}</div>
+    <label class="f">내용 (AI 결과를 붙여 넣어요. 이미지·앱은 설명이나 링크)</label><textarea id="wb" style="min-height:160px" placeholder="AI 앱에서 결과를 길게 눌러 복사 → 여기에 붙여 넣기">${esc(form.body || '')}</textarea>
+    <div class="two"><div><label class="f">AI로 걸린 시간(분)</label><input id="wu" type="number" inputmode="numeric" value="${esc(form.used || '')}" placeholder="10"></div>
+    <div><label class="f">혼자 했으면(분)</label><input id="wm" type="number" inputmode="numeric" value="${esc(form.manual || '')}" placeholder="40"></div></div>
+    <p class="err" id="werr"></p>
+    <div class="row"><button id="wsave">저장하기</button><button class="ghost" id="wcancel">취소</button></div></div>`;
+  const keep = () => Object.assign(form, {title:$('#wt').value, body:$('#wb').value, used:$('#wu').value, manual:$('#wm').value});
+  app.querySelectorAll('[data-t]').forEach(c => c.onclick = () => { keep(); form.type = c.dataset.t; renderWorkForm(app); });
+  $('#wcancel').onclick = () => { form = null; renderWorks(app); };
+  $('#wsave').onclick = async ev => {
+    keep(); if (!form.title.trim() || !form.body.trim()) return $('#werr').textContent = '제목과 내용을 적어 주세요';
+    const first = !S.works.length, id = Date.now().toString(36), back = form.mission;
+    S.works.push({id, title:form.title.trim(), type:form.type, body:form.body.trim().slice(0, 10000), mission:form.mission || '', used:+form.used || 0, manual:+form.manual || 0, at:nowIso()});
+    form = null; renderWorks(app); confetti(ev.clientX, ev.clientY);
+    toast(first ? '첫 결과물이에요! 🎉' : back && !isDone(back) ? '저장! 로드맵에서 생각 노트 쓰고 완료해요' : '보관함에 저장했어요');
+    await save('works'); await gain('w:' + id, XP.work, '결과물', ev);
+  };
+}
+
+// ── 사업: 아이디어 고르기 → 사업 노트(6질문) → 5단계 진행 ──
+function renderEarn(app){
+  const cv = draft.canvas ? S.canvas[draft.canvas] : null;
+  if (cv) return renderCanvas(app, cv);
+  const mine = Object.values(S.canvas);
+  app.innerHTML = `<p class="eyebrow">MY BUSINESS</p><h1>AI와 혼자 하는 사업</h1><p class="sub">직장 다니면서 현실적으로 시작할 수 있는 것만 골랐어요. 처음 목표는 "월 10만 원"이면 충분해요. 단계를 올릴 때마다 +${XP.stage} XP.</p><div class="stack">` +
+  (mine.length ? `<div class="card t-sage"><p class="eyebrow">내 사업 노트</p>${mine.map(c => { const e = EARN.find(x => x.id === c.id);
+    return `<button class="ghost full" data-open="${c.id}" style="text-align:left;margin-top:8px;background:var(--card)">${e.e} ${esc(e.t)} · <b>${STAGES[c.stage || 0]}</b></button>`; }).join('')}</div>` : '') +
+  `<div class="card" style="background:var(--warn-soft);box-shadow:none"><h2 style="color:var(--warn)">시작 전에 꼭 ✋</h2>
+  <ul><li>회사 취업규칙의 <b>겸업 금지</b> 조항을 먼저 확인해요</li><li>"한 달에 수백만 원" 보장하는 강의·부업은 피해요</li><li>수익이 생기면 다음 해 5월 종합소득세 신고를 해요</li></ul></div>` +
+  EARN.map(e => `<details class="card"><summary><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>${esc(e.t)}</h2><span class="big-emoji">${e.e}</span></div>
+    <span class="tag ${e.diff === '쉬움' ? 'ok' : e.diff === '어려움' ? 'warn' : ''}">${e.diff}</span><span class="tag">첫 수익 ${esc(e.first)}</span><p class="sub" style="margin:2px 0 0">${esc(e.who)}</p></summary>
+    <div class="facts"><div>첫 수익까지<b>${esc(e.first)}</b></div><div>처음 수익<b>${esc(e.money)}</b></div><div>AI가 하는 일<b>${esc(e.ai)}</b></div></div>
+    <p><b>첫 3단계</b></p><ol>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <p class="sub">${esc(e.note)}</p>
+    <button class="full" data-pick="${e.id}" style="margin-top:8px">${S.canvas[e.id] ? '내 노트 열기' : '이걸로 사업 노트 시작 →'}</button></details>`).join('') +
+  `<p class="sub">🔸 표시는 초보 기준 대략적인 숫자예요. 사람마다 달라요.</p></div>`;
+  const open = id => { if (!S.canvas[id]) S.canvas[id] = {id, a:{}, stage:0, at:nowIso()}; draft.canvas = id; renderEarn(app); scrollTo(0, 0); };
+  app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => open(b.dataset.pick));
+  app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open));
+}
+function renderCanvas(app, cv){
+  const e = EARN.find(x => x.id === cv.id), st = cv.stage || 0;
+  app.innerHTML = `<button class="ghost" id="back">← 사업 목록</button><p class="eyebrow" style="margin-top:14px">MY PLAN · ${e.e}</p><h1>${esc(e.t)}</h1>
+  <div class="card" style="margin-top:12px"><p class="sub" style="margin:0">진행 단계</p>
+  <div class="steps5">${STAGES.map((s, i) => `<div class="${i <= st ? 'on' : ''}"><i></i>${s}</div>`).join('')}</div>
+  <div class="row" style="margin-top:8px">${st < 4 ? `<button id="up">다음 단계 달성! → ${STAGES[st + 1]} <small>+${XP.stage}</small></button>` : '<p><b>첫 수익 달성 🎉 정말 대단해요!</b></p>'}${st > 0 ? '<button class="ghost" id="down">되돌리기</button>' : ''}</div></div>
+  <div class="card"><h2>사업 노트</h2><p class="sub">짧게 써도 괜찮아요. 모르는 건 비워두고 코치에게 물어봐요.</p>` +
+  CANVAS_Q.map(([k, t, ph], i) => `<label class="f">${i + 1}. ${t}</label><textarea data-a="${k}" style="min-height:64px" placeholder="${ph}">${esc(cv.a?.[k] || '')}</textarea>`).join('') +
+  `<div class="row" style="margin-top:12px"><button id="csave">저장</button><button class="ghost" id="creview">💬 코치에게 검토받기</button></div></div>`;
+  const keep = () => { app.querySelectorAll('[data-a]').forEach(t => cv.a[t.dataset.a] = t.value.trim()); cv.at = nowIso(); };
+  $('#back').onclick = () => { keep(); save('canvas'); draft.canvas = null; renderEarn(app); };
+  $('#csave').onclick = async () => { keep(); await save('canvas'); toast('저장했어요'); };
+  $('#creview').onclick = async () => {
+    keep(); await save('canvas');
+    await ask(`사업 노트 검토 부탁해요: ${e.t} (지금 단계: ${STAGES[st]})\n\n` + CANVAS_Q.map(([k, t], i) => `${i + 1}. ${t}\n→ ${cv.a[k] || '(비움)'}`).join('\n'), `사업 ${e.t}`); go('coach');
+  };
+  $('#up') && ($('#up').onclick = async ev => { keep(); cv.stage = st + 1; renderCanvas(app, cv); confetti(ev.clientX, ev.clientY); await save('canvas'); await gain(`s:${cv.id}:${cv.stage}`, XP.stage, `${e.t} ${STAGES[cv.stage]}`, ev); });
+  $('#down') && ($('#down').onclick = async () => { keep(); cv.stage = st - 1; renderCanvas(app, cv); await save('canvas'); });
+}
+
+// 코치 질문: 하루 3번까지 +10 XP (질문하는 습관 보상, 남용은 막음)
+async function ask(text, mission, noXp){
+  await call('/api/ask', {text, mission}); S.chat.push({from:WHO, text, at:nowIso(), mission});
+  if (!noXp && S.xp.filter(x => x.k.startsWith('c:') && x.at.startsWith(today())).length < ASK_XP_PER_DAY) await gain('c:' + Date.now(), XP.ask, '코치 질문');
+}
+function renderCoach(app){
+  const pre = draft.ask; draft.ask = null;
+  app.innerHTML = `<p class="eyebrow">COACH</p><h1>코치에게 묻기</h1><p class="sub">막힌 것, 결과물 평가, 사업 고민 뭐든 좋아요. 코치가 읽고 답해요. 답은 몇 분~몇 시간 걸릴 수 있어요. (질문 하루 3번까지 +${XP.ask} XP)</p>
+  <div class="thread">${S.chat.length ? S.chat.map(m => `${m.from === 'claude' ? '<div class="who">🌷 코치</div>' : ''}<div class="msg ${m.from === 'claude' ? 'claude' : 'mine'}">${m.mission ? `<small style="margin:0 0 4px">📌 ${esc(m.mission)}</small>` : ''}${esc(m.text)}<small>${m.at.replace('T', ' ').slice(5, 16)}</small></div>`).join('')
+    : '<div class="card t-lav"><p>첫 질문을 남겨 보세요 🙂<br><span class="sub">예) "AI로 뭘 먼저 해보면 좋을까요?"</span></p></div>'}</div>
+  <div class="card">${pre ? `<p class="sub" style="margin-top:0">📌 ${esc(pre.mission)} — 어디서 막혔는지 적어 주세요</p>` : ''}<textarea id="q" placeholder="질문을 적어 주세요"></textarea><div class="row" style="margin-top:10px"><button id="send">보내기</button><button class="ghost" id="refresh">새 답 확인</button></div></div>`;
+  $('#send').onclick = async () => { const t = $('#q').value.trim(); if (!t) return; $('#send').disabled = true; await ask(t, pre?.mission); renderCoach(app); };
+  $('#refresh').onclick = load;
+  if (pre) $('#q').focus(); else scrollTo(0, document.body.scrollHeight);
+}
+
+function go(t){ tab = t; store.set('tab', t); if (t !== 'works') form = null; if (t !== 'earn') draft.canvas = null; render(); scrollTo(0, 0); }
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
+// 코치 답·상대 순위·보상 요청을 30초마다 새로고침 (입력 중이면 건너뜀)
+setInterval(() => { if (PW && WHO && S.profile && ['coach','home','shop'].includes(tab) && document.visibilityState === 'visible' && !document.activeElement?.matches('textarea,input')) load(); }, 30000);
+findApi().then(() => PW && WHO ? load() : render());
+</script>
+</body>
+</html>
