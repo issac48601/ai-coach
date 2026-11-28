@@ -125,7 +125,8 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 nav button{font-size:11px}
 /* v4: 둘이 같이 · XP · 리그 · 배지 · 보상 상점 · 캐릭터 꾸미기 · 생각 노트 */
 .msg.mine{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:6px}
-.pick{display:flex;flex-direction:column;align-items:center;padding:26px 12px;color:var(--ink)}
+.pick{display:flex;flex-direction:column;align-items:center;padding:26px 12px;color:var(--ink);border:3px solid transparent}
+.pick.picked{border-color:var(--acc)}
 .tool.xp{background:var(--acc-soft);color:var(--acc)}
 .goal{display:flex;gap:14px;align-items:center}
 .ring{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*360deg),var(--line) 0)}
@@ -475,8 +476,7 @@ async function findApi(){
 }
 async function call(path, body){
   const r = await fetch(API + path, {method: body ? 'POST' : 'GET', headers:{'Content-Type':'application/json','X-PW':PW,'X-WHO':WHO}, body: body && JSON.stringify(body)});
-  if (r.status === 401) { PW = ''; store.set('pw',''); render(); throw new Error('login'); }
-  if (r.status === 400 && !WHO) { render(); throw new Error('who'); }
+  if (r.status === 401) { draft.pick = WHO; PW = ''; store.set('pw',''); render(); throw new Error('login'); }
   return r.json();
 }
 const save = key => call('/api/save', {key, value:S[key]}).catch(() => toast('저장이 안 됐어요. 연결을 확인해 주세요'));
@@ -553,33 +553,33 @@ const BADGES = [
 function render(){
   const app = $('#app');
   $('#nav').hidden = !PW || !WHO || !S.profile;
-  if (!PW) return renderLogin(app);
-  if (!WHO) return renderWho(app);
+  if (!PW || !WHO) return renderLogin(app);
   if (!S.profile) return renderOnboard(app);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   ({home:renderHome, learn:renderLearn, works:renderWorks, earn:renderEarn, coach:renderCoach, shop:renderShop, closet:renderCloset}[tab] || renderHome)(app);
 }
 
+// 첫 화면: 아내/남편 고르기 → 각자 비밀번호 (처음은 1234, 오늘 탭 맨 아래에서 바꿈)
 function renderLogin(app){
-  app.innerHTML = `<div style="text-align:center;padding-top:40px"><div class="pot" style="margin:0 auto">🌱</div>
-  <h1 style="margin-top:22px">AI 첫걸음 코치</h1><p class="sub">AI에게 묻는 사람에서<br>AI와 혼자 사업하는 사람까지</p></div>
-  <div class="card stack"><div><h2>비밀번호</h2><input id="pw" type="password" autocomplete="current-password" placeholder="받은 비밀번호를 넣어 주세요"></div>
-  <p class="err" id="perr" style="margin:0"></p><button class="full" id="go">시작하기</button></div>`;
+  const pick = draft.pick;
+  app.innerHTML = `<div style="text-align:center;padding-top:36px"><div class="pot" style="margin:0 auto">🌱</div>
+  <h1 style="margin-top:20px">AI 첫걸음 코치</h1><p class="sub">AI에게 묻는 사람에서<br>AI와 혼자 사업하는 사람까지</p></div>
+  <div class="two" style="margin-top:20px">${Object.entries(PEOPLE).map(([k, [e, t]], i) => `<button class="card pick ${i ? 't-sage' : 't-peach'} ${pick === k ? 'picked' : ''}" data-who="${k}"><span class="big-emoji" style="font-size:44px">${e}</span><h2 style="margin-top:8px">${t}</h2></button>`).join('')}</div>
+  ${pick ? `<div class="card stack"><div><h2>${PEOPLE[pick][0]} ${PEOPLE[pick][1]} 비밀번호</h2><input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호 (처음은 1234)"></div>
+  <p class="err" id="perr" style="margin:0"></p><button class="full" id="go">들어가기</button></div>` : '<p class="sub" style="text-align:center;margin-top:14px">누구인지 골라 주세요</p>'}`;
+  app.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { draft.pick = b.dataset.who; renderLogin(app); $('#pw').focus(); });
+  if (!pick) return;
   const go = async () => {
     const pw = $('#pw').value.trim();
     try {
-      const r = await fetch(API + '/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pw})});
-      if (!r.ok) return $('#perr').textContent = '비밀번호가 달라요';
-      PW = pw; store.set('pw', pw); WHO ? load() : render();
+      const r = await fetch(API + '/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({who:pick, pw})});
+      if (!r.ok) return $('#perr').textContent = '비밀번호가 달라요 (5번 틀리면 10분 동안 잠겨요)';
+      WHO = pick; PW = pw; store.set('who', WHO); store.set('pw', pw); S = EMPTY(); tab = 'home'; draft = {}; load();
     } catch { $('#perr').textContent = '서버에 연결이 안 돼요. 잠시 후 다시 해주세요'; }
   };
   $('#go').onclick = go; $('#pw').onkeydown = e => { if (e.key === 'Enter') go(); };
 }
-function renderWho(app){
-  app.innerHTML = `<div style="text-align:center;padding-top:40px"><p class="eyebrow">WHO ARE YOU</p><h1>누가 왔나요?</h1><p class="sub">둘이 같이 달려요. 기록은 따로, 순위는 함께!</p></div>
-  <div class="two" style="margin-top:20px">${Object.entries(PEOPLE).map(([k, [e, t]], i) => `<button class="card pick ${i ? 't-sage' : 't-peach'}" data-who="${k}"><span class="big-emoji" style="font-size:44px">${e}</span><h2 style="margin-top:8px">${t}</h2></button>`).join('')}</div>`;
-  app.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { WHO = b.dataset.who; store.set('who', WHO); S = EMPTY(); tab = 'home'; load(); });
-}
+function logout(){ PW = ''; WHO = ''; store.set('pw', ''); store.set('who', ''); S = EMPTY(); draft = {}; render(); }
 
 // ── 처음 질문 6개: 코치(Claude)가 맞춤으로 답하려고 받는 정보 ──
 const Q = [
@@ -646,7 +646,9 @@ function renderHome(app){
     <div class="card wide"><p class="eyebrow">💬 코치의 한마디</p>${last ? `<p style="white-space:pre-wrap">${esc(last.text.length > 140 ? last.text.slice(0, 140) + '…' : last.text)}</p>`
       : `<p>궁금한 게 생기면 언제든 물어보세요. 제가 읽고 답해드릴게요.</p>`}<button class="ghost" id="goCoach" style="margin-top:6px">코치와 대화하기</button></div>
     <div class="card wide"><p class="sub" style="margin:0">테마 고르기 · 로드맵 ${n} / ${LEARN.length}</p><div class="row" style="justify-content:space-between"><div class="skins">${SKINS.map(([k, c, t]) => `<button class="skin ${document.documentElement.dataset.skin === k ? 'on' : ''}" data-skin="${k}" title="${t}" aria-label="${t}" style="background:${c}"></button>`).join('')}</div>
-      <button class="ghost" id="switch" style="margin-top:8px">${partnerOf()[0]} ${partnerOf()[1]}로 바꾸기</button></div></div>
+      <div class="row" style="margin-top:8px"><button class="ghost" id="pwOpen">🔑 비밀번호</button><button class="ghost" id="switch">나가기</button></div></div>
+      <div id="pwBox" class="stack" style="margin-top:12px" ${draft.pwOpen ? '' : 'hidden'}><input id="pwOld" type="password" placeholder="지금 비밀번호"><input id="pwNew" type="password" placeholder="새 비밀번호 (4자 이상)"><input id="pwNew2" type="password" placeholder="새 비밀번호 한 번 더">
+      <p class="err" id="pwErr" style="margin:0"></p><button id="pwSave">비밀번호 바꾸기</button></div></div>
   </div>`;
   $('#goNext') && ($('#goNext').onclick = () => { draft.open = next.id; go('learn'); });
   $('#goEarn') && ($('#goEarn').onclick = () => go('earn'));
@@ -654,7 +656,16 @@ function renderHome(app){
   $('#goShop').onclick = () => go('shop');
   $('#goCloset').onclick = () => go('closet');
   $('#goCoach').onclick = () => go('coach');
-  $('#switch').onclick = () => { WHO = ''; store.set('who', ''); S = EMPTY(); render(); };
+  $('#switch').onclick = logout;
+  $('#pwOpen').onclick = () => { draft.pwOpen = !draft.pwOpen; $('#pwBox').hidden = !draft.pwOpen; };
+  $('#pwSave').onclick = async () => {
+    const old = $('#pwOld').value.trim(), nw = $('#pwNew').value.trim();
+    if (nw.length < 4) return $('#pwErr').textContent = '새 비밀번호는 4자 이상으로 해주세요';
+    if (nw !== $('#pwNew2').value.trim()) return $('#pwErr').textContent = '새 비밀번호 두 개가 달라요';
+    const r = await call('/api/password', {old, new:nw});
+    if (!r.ok) return $('#pwErr').textContent = r.error || '바꾸지 못했어요';
+    PW = nw; store.set('pw', nw); draft.pwOpen = false; toast('비밀번호를 바꿨어요 🔑'); renderHome($('#app'));
+  };
   $('#dq') && ($('#dq').oninput = e => draft.dq = e.target.value);
   $('#dqSend') && ($('#dqSend').onclick = async ev => {
     const t = $('#dq').value.trim(); if (t.length < 5) return toast('조금만 더 적어 주세요 🙂');
